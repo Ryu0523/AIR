@@ -1,11 +1,11 @@
 __pycache__/
 *.pyc
 
-# runs and scenes are data, not code
+# runs and scene folders are data, not code (scenes/bitterli holds the scripts that rebuild the rooms)
 /runs/
 /RUNS/
-/scenes/
-/SCENES/
+/scenes/*
+!/scenes/bitterli/
 *.blend1
 
 # credentials never go into the repository

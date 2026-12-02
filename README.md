@@ -14,6 +14,22 @@ and corrects them.
 |---|---|
 | `lptk6/`, `lptk3/` | the tool set: scene preparation, a server that holds one scene, and 31 tools (regions and facts, lamps and lights, fits, pictures, save and export) |
 | `agent/` | `run.py`, which runs the agent on a scene through the Claude API, and the agent's task text `prompt.md` ([agent/README.md](agent/README.md)) |
+| `scenes/bitterli/` | rebuilds the rooms of the experiments from Bitterli's scene files ([scenes/bitterli/README.md](scenes/bitterli/README.md)) |
+
+## Results
+
+Four rooms (a kitchen, a bedroom and a classroom from [Bitterli's rendering resources](https://benedikt-bitterli.me/resources/),
+and an apartment), 132 photos each. The recovered scene is rendered from held-out cameras and compared with the true
+scene: under the lighting of the photos, and under three new lightings (the test of whether lights and materials were
+separated). PSNR in dB, median over the views, mean over the rooms and, for the new lighting, over the three set-ups.
+
+| | original lighting | new lighting |
+|---|---|---|
+| baseline: the same agent without the tools (it works in Blender with scripts of its own) | 25.94 | 23.78 |
+| agent with the tools | **27.54** | **30.47** |
+
+These runs were made by hand inside Claude Code, with a review of the first result by separate agents and a second
+run; `agent/run.py` does it in one run, which has not been measured yet.
 
 ## Requirements
 
@@ -111,21 +127,11 @@ python agent/tests/smoke_api.py [--key-file KEY.txt] [--workspace wrkspc_...]
 
 Five steps with the real API and a stand-in tool server (no GPU, about ten to twenty cents).
 
-## What is not here, and limits
+## Limits
 
-- The four rooms of the report. They were made from other people's assets; this repository has no scene data.
-- The evaluation (rendering held-out views and new lightings against ground truth).
-- The results of the report were made in two steps: a first run of the agent, then separate reviewer agents that
-  compared pictures of the result with the photos, and a second run that worked through their list. Here the review
-  is part of the one task: the agent looks at its own result, writes the list and corrects the causes. Apart from
-  this, the time limit and one sentence that named folders of the development machine, the task text is the one of
-  the report's runs. Results in this one-run form have not been measured yet.
-- The geometry is an input and is taken as exact. The method does not reconstruct it.
-- Nothing confines the agent or stops it at the time limit: the task text tells it to stay in its work folder and to
-  keep the times, and it runs shell commands with your user's rights. Use a container, a virtual machine or a
-  restricted account where that matters.
-- `lptk6/` and `lptk3/` are copied from the development repository unchanged, except for the path of Blender and
-  three other machine-specific lines; their comments refer to design notes that are not included.
+- The geometry is an input and is taken as exact; the method does not reconstruct it.
+- No scene data and no evaluation code are included; `scenes/bitterli/` rebuilds the Bitterli rooms.
+- Nothing confines the agent: it runs shell commands with your user's rights.
 
 ## License
 
