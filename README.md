@@ -35,16 +35,6 @@ separated). PSNR in dB, median over the views, mean over the rooms and, for the 
 | agent with the tools | **27.54** | **30.47** |
 | upper bound: the true scene rendered again with another random seed | – | 34.97 |
 
-![The kitchen under a new lighting at two held-out views: the true scene, the baseline, ours](media/relit.jpg)
-
-The kitchen under one of the new lightings, at two held-out views. The
-[project page](https://ryu0523.github.io/cmu_16823_project/#results) shows every room under every lighting.
-
-[![The film: four rooms, from the bare geometry to a scene that can be rendered again](media/video.jpg)](https://ryu0523.github.io/cmu_16823_project/#video)
-
-The film (two minutes, no sound) goes through the four rooms: for each light and each kind of surface, what the agent
-set, what it tried and what the tools fitted. The picture links to it on the project page.
-
 ## Requirements
 
 - An NVIDIA GPU. The ray tracer is Mitsuba 3 in its `cuda_ad_rgb` variant. The work was done on an RTX A6000 (48 GB);
