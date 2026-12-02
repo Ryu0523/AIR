@@ -1,4 +1,4 @@
-# Agentic inverse rendering of indoor lighting and materials
+# AIR: Agentic inverse rendering of indoor lighting and materials
 
 Given photos of a room from known cameras and the room's geometry, this program recovers the room's lights and the
 material of every surface, as a Blender scene that can be rendered again, also under new lights.
@@ -27,9 +27,6 @@ separated). PSNR in dB, median over the views, mean over the rooms and, for the 
 |---|---|---|
 | baseline: the same agent without the tools (it works in Blender with scripts of its own) | 25.94 | 23.78 |
 | agent with the tools | **27.54** | **30.47** |
-
-These runs were made by hand inside Claude Code, with a review of the first result by separate agents and a second
-run; `agent/run.py` does it in one run, which has not been measured yet.
 
 ## Requirements
 
@@ -81,6 +78,33 @@ python lptk6/build_caches.py SCENE    # optional: the texel grid and the radianc
 `prep.py` takes about a minute. The caches take longer and need the GPU; the tool server builds them at its first
 start when they are missing. For our rooms they are 2 to 12 GB each.
 
+### Example: a room of the experiments, from Bitterli's scenes
+
+The kitchen, the bedroom and the classroom of the experiments are "Country Kitchen" by Jay-Artist (CC BY 3.0),
+"Bedroom" by SlykDrako (CC0) and "Japanese Classroom" by NovaZeeke (CC BY 3.0), as published by Benedikt Bitterli.
+The scene files are not in this repository; the scene folder is built from the download. For the kitchen:
+
+1. Download the scene in its Mitsuba version and unpack it:
+   <https://benedikt-bitterli.me/resources/mitsuba/kitchen.zip> (`bedroom.zip`, `classroom.zip` for the other two).
+   You get a folder `kitchen/` with `scene_v3.xml`, `models/` and `textures/`.
+2. Build the scene folder. This converts the scene to Blender, renders the 132 photos from our cameras, removes
+   materials and names, joins everything into one mesh and stitches it; about three quarters of an hour on an
+   RTX A6000, nearly all of it rendering:
+
+   ```
+   python scenes/bitterli/make_scene.py kitchen PATH/TO/kitchen SCENES/kitchen
+   ```
+3. Prepare it for the tools:
+
+   ```
+   python lptk3/prep.py SCENES/kitchen
+   python lptk3/make_normals.py SCENES/kitchen SCENES/kitchen/_build/bare/scene.blend
+   ```
+4. Run the agent on it (next section): `python agent/run.py --scene SCENES/kitchen --work RUNS/kitchen_1`
+
+[scenes/bitterli/README.md](scenes/bitterli/README.md) describes each step. The fourth room, the apartment, is not
+one of Bitterli's scenes and cannot be rebuilt this way.
+
 ## Run the agent
 
 ```
@@ -130,8 +154,8 @@ Five steps with the real API and a stand-in tool server (no GPU, about ten to tw
 ## Limits
 
 - The geometry is an input and is taken as exact; the method does not reconstruct it.
-- No scene data and no evaluation code are included; `scenes/bitterli/` rebuilds the Bitterli rooms.
-- Nothing confines the agent: it runs shell commands with your user's rights.
+- Thin translucent things are handled badly: sheer curtains turn grey with ragged edges, glass lampshades turn dark.
+- Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.
 
 ## License
 

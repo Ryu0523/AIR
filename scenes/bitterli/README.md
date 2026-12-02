@@ -1,8 +1,10 @@
 # The Bitterli rooms of the experiments
 
-Three of the four rooms (kitchen, bedroom, classroom) come from
-[Benedikt Bitterli's rendering resources](https://benedikt-bitterli.me/resources/). The scene files are not in this
-repository; `make_scene.py` rebuilds the scene folders of the experiments from the downloads. The fourth room, the
+Three of the four rooms come from [Benedikt Bitterli's rendering resources](https://benedikt-bitterli.me/resources/):
+the kitchen is "Country Kitchen" by Jay-Artist (CC BY 3.0), the bedroom "Bedroom" by SlykDrako (CC0), the classroom
+"Japanese Classroom" by NovaZeeke (CC BY 3.0). The scene files are not in this repository; `make_scene.py` rebuilds
+the scene folders of the experiments from the downloads
+(`https://benedikt-bitterli.me/resources/mitsuba/kitchen.zip`, `bedroom.zip`, `classroom.zip`). The fourth room, the
 apartment, is not a Bitterli scene and cannot be rebuilt from here.
 
 ```
