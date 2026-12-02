@@ -475,8 +475,14 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
       <li>Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.</li>
       <li>The segmentation into regions of one material is not accurate. The mesh comes in one piece without object labels, so the agent outlines the regions on the photos. An outline sometimes takes in part of a neighbouring surface, and small or thin things can be missed; in both cases a surface gets the wrong material.</li>
     </ul>
-    <p class="narrow" style="margin-top:18px">For two rooms we can show what the last point costs, because we also have runs from before the mesh was stitched. There the room came as separate objects (72 in the bedroom, 538 in the apartment), each of one material in the original scene, so the true segmentation was part of the input.</p>
-    <p class="narrow">In the bedroom both methods score higher in that setting (Table 3). For our method the two rows also differ in the version of the tools, so the difference is not due to the labels alone.</p>
+    <p class="narrow" style="margin-top:18px">The wine glasses in the kitchen are an example of the last point (Figure 5). In the first run they were not outlined and stayed inside a solid, polished region, so they came out as opaque objects, one of them black. In a later review round the agent outlined them as clear glass, and in the final result they are transparent.</p>
+
+    <figure class="fig">
+      <div class="tri plain"><figure><img src="assets/img/glass_photo.jpg" alt="Photo of the wine glasses on the kitchen table" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/glass_first.jpg" alt="First run: the glasses are opaque" loading="lazy"><span class="tag">First run</span></figure><figure><img src="assets/img/glass_final.jpg" alt="Final result: the glasses are transparent" loading="lazy"><span class="tag">Final result</span></figure></div>
+      <figcaption><b>Figure 5.</b> The wine glasses on the kitchen table, enlarged from a held-out view under the original lighting.</figcaption>
+    </figure>
+
+    <p class="narrow" style="margin-top:30px">For the bedroom we can also say in numbers what inaccurate regions cost, because we have runs from before the mesh was stitched. There the room came as 72 separate objects, each of one material in the original scene, so the true segmentation was part of the input. Both methods score higher in that setting (Table 3). For our method the two rows also differ in the version of the tools, so the difference is not due to the labels alone.</p>
 
     <div class="tblwrap narrow">
       <table class="t res">
@@ -490,14 +496,6 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
       </table>
     </div>
     <p class="cap"><b>Table 3.</b> The bedroom with and without the true object labels. PSNR in dB, median over the held-out views; for the new lighting, mean over the three set-ups.</p>
-
-    <p class="narrow" style="margin-top:26px">In the apartment the difference is easy to see at the lit shelves (Figure 5). With the object labels, the agent could select the light strips in the shelves as objects, and the shelves come out close to the photos. On the stitched mesh it has to mark these small lamps on the photos; the strips then come out as thin lines of the wrong colour, and the shelves lose their warm light. The labelled run is from the earliest version of the tools and is not better everywhere: its windows are wrong, it was not evaluated under new lighting, and under the original lighting it scores 24.8 dB against 25.8 dB for the result on the stitched mesh.</p>
-
-    <figure class="fig">
-      <div class="tri plain"><figure><img src="assets/img/seg1_photo.jpg" alt="Photo of the apartment, first view" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/seg1_labels.jpg" alt="Result with the true object labels, first view" loading="lazy"><span class="tag">True object labels</span></figure><figure><img src="assets/img/seg1_stitched.jpg" alt="Result on the stitched mesh, first view" loading="lazy"><span class="tag">Stitched mesh</span></figure></div>
-      <div class="tri plain"><figure><img src="assets/img/seg2_photo.jpg" alt="Photo of the apartment, second view" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/seg2_labels.jpg" alt="Result with the true object labels, second view" loading="lazy"><span class="tag">True object labels</span></figure><figure><img src="assets/img/seg2_stitched.jpg" alt="Result on the stitched mesh, second view" loading="lazy"><span class="tag">Stitched mesh</span></figure></div>
-      <figcaption><b>Figure 5.</b> Two held-out views of the apartment under the original lighting: the photo, a run with the true object labels (earliest version of the tools), and the result on the stitched mesh.</figcaption>
-    </figure>
   </div>
 </section>
 </main>
