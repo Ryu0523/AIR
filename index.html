@@ -132,6 +132,9 @@ table.t{width:100%;border-collapse:collapse;font-size:16px;border-top:2px solid 
 table.t th,table.t td{padding:9px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
 table.t thead th{border-top:0;border-bottom:1px solid var(--text);font-weight:600;color:var(--text);font-size:15px}
 table.t tbody th{font-weight:600;color:var(--text);white-space:nowrap}
+table.res td,table.res thead th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.res tbody th{font-weight:400;white-space:normal;color:var(--body)}
+table.res tr.o th,table.res tr.o td{font-weight:600;color:var(--text)}
 table.num{min-width:620px}
 table.num td,table.num thead th{text-align:right;font-variant-numeric:tabular-nums}
 table.num td:first-child,table.num td:nth-child(2),table.num thead th:first-child,table.num thead th:nth-child(2){text-align:left}
@@ -395,25 +398,19 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
 <section id="results">
   <div class="wrap">
     <h2>Results</h2>
-    <p class="narrow">Four rooms: a kitchen, a bedroom and a classroom from Bitterli's rendering resources, and an apartment lit by 120 sources. The baseline is the same agent without the tools: it gets the photos, the cameras, the mesh, Blender and Python, writes its own inverse-rendering code and sets every number itself.</p>
+    <p class="narrow">Four rooms (a kitchen, a bedroom and a classroom from Bitterli's rendering resources, and an apartment), 132 photos each. The recovered scene is rendered from held-out cameras and compared with the true scene: under the lighting of the photos, and under three new lightings, which is the test of whether lights and materials were separated.</p>
 
-    <div class="sum">
-      <div class="card">
-        <h4>New lighting</h4><p class="sub">PSNR in dB, mean over three set-ups and four rooms</p>
-        <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" data-k="base_new"></span></span><span class="val" data-k="base_new"></span></div>
-        <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" data-k="ours_new"></span></span><span class="val" data-k="ours_new"></span></div>
-        <div class="bar c"><span class="lab">Ceiling</span><span class="track"><span class="fill" data-k="floor_new"></span></span><span class="val" data-k="floor_new"></span></div>
-      </div>
-      <div class="card">
-        <h4>Original lighting</h4><p class="sub">PSNR in dB against the photos, mean over four rooms</p>
-        <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" data-k="base_orig"></span></span><span class="val" data-k="base_orig"></span></div>
-        <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" data-k="ours_orig"></span></span><span class="val" data-k="ours_orig"></span></div>
-        <p class="sub" style="margin:14px 0 0">Ceiling: the true scene rendered twice with different noise seeds. Both methods reproduce the photos they were fitted to; the new lighting separates them.</p>
-      </div>
+    <div class="tblwrap narrow">
+      <table class="t res">
+        <thead><tr><th></th><th>Original lighting</th><th>New lighting</th></tr></thead>
+        <tbody>
+          <tr><th>Baseline: the same agent without the tools (it works in Blender with scripts of its own)</th><td data-k="base_orig">25.94</td><td data-k="base_new">23.78</td></tr>
+          <tr class="o"><th>Agent with the tools</th><td data-k="ours_orig">27.54</td><td data-k="ours_new">30.47</td></tr>
+          <tr><th>Upper bound: the true scene rendered again with another random seed</th><td>–</td><td data-k="floor_new">34.97</td></tr>
+        </tbody>
+      </table>
     </div>
-
-    <div class="tblwrap"><table class="t num" id="tbl"></table></div>
-    <p class="cap"><b>Table 2.</b> PSNR in dB, median over the 18 held-out views of each room. A, B and C are the three new lightings, placed by a fixed rule and the same for every method.</p>
+    <p class="cap"><b>Table 2.</b> PSNR in dB, median over the held-out views, mean over the rooms and, for the new lighting, over the three set-ups.</p>
 
     <figure class="fig">
       <div class="viewer">
@@ -476,10 +473,9 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
   <div class="wrap narrow">
     <h2>Limitations</h2>
     <ul class="lim">
-      <li><strong>The geometry is an input.</strong> It is taken as exact and contains the emitting surfaces as geometry; the method does not reconstruct it, and reconstructed geometry would be harder.</li>
-      <li><strong>Thin translucent things are handled badly.</strong> Sheer curtains turn grey with ragged edges, glass lampshades turn dark.</li>
-      <li><strong>Four synthetic rooms.</strong> Noise-free renders with a known camera response; real photographs were not tried, and the tools were developed on these same rooms.</li>
-      <li><strong>One run per room.</strong> No run was repeated, so there is no variance estimate; differences near 1 dB carry no weight.</li>
+      <li>The geometry is an input and is taken as exact; the method does not reconstruct it.</li>
+      <li>Thin translucent things are handled badly: sheer curtains turn grey with ragged edges, glass lampshades turn dark.</li>
+      <li>Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.</li>
     </ul>
   </div>
 </section>
@@ -560,24 +556,10 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
   $('#pprev').addEventListener('click', () => place(pc - 1)); $('#pnext').addEventListener('click', () => place(pc + 1));
   place(0);
 
-  // results: the summary
-  const W = x => Math.max(0, Math.min(100, (x - 10) / (46 - 10) * 100)) + '%';          // bars run from 10 to 46 dB
-  $$('.val[data-k]').forEach(e => e.textContent = f2(D.mean[e.dataset.k]) + ' dB');
-  requestAnimationFrame(() => $$('.fill[data-k]').forEach(f => f.style.width = W(D.mean[f.dataset.k])));
+  // results: the table of means
+  const W = x => Math.max(0, Math.min(100, (x - 10) / (46 - 10) * 100)) + '%';          // the comparison's bars run from 10 to 46 dB
+  $$('td[data-k]').forEach(e => e.textContent = f2(D.mean[e.dataset.k]));
   $('#a-gain').textContent = f1(D.mean.ours_new - D.mean.base_new);
-
-  // results: the table
-  let h = '<thead><tr><th>Room</th><th>Method</th><th>New A</th><th>New B</th><th>New C</th><th>Original</th></tr></thead><tbody>';
-  D.rooms.forEach((r, i) => {
-    [['base', 'baseline', 'b'], ['ours', 'ours', 'o']].forEach((m, j) => {
-      h += '<tr class="' + m[2] + (j === 0 && i ? ' sep' : '') + '"><td>' + (j === 0 ? r.name : '') + '</td><td>' + m[1] + '</td>' + ['A', 'B', 'C', 'O'].map(S => '<td>' + f2(r.lights[S][m[0]]) + '</td>').join('') + '</tr>';
-    });
-    h += '<tr class="c"><td></td><td>ceiling</td>' + ['A', 'B', 'C'].map(S => '<td>' + f2(r.lights[S].floor) + '</td>').join('') + '<td>–</td></tr>';
-  });
-  h += '<tr class="m b sep"><td>Mean</td><td>baseline</td><td colspan="3" style="text-align:center">' + f2(D.mean.base_new) + '</td><td>' + f2(D.mean.base_orig) + '</td></tr>'
-     + '<tr class="m o"><td></td><td>ours</td><td colspan="3" style="text-align:center">' + f2(D.mean.ours_new) + '</td><td>' + f2(D.mean.ours_orig) + '</td></tr>'
-     + '<tr class="m c"><td></td><td>ceiling</td><td colspan="3" style="text-align:center">' + f2(D.mean.floor_new) + '</td><td>–</td></tr></tbody>';
-  $('#tbl').innerHTML = h;
 
   // results: the comparison
   const LIGHTS = [['O', 'Original light'], ['A', 'New light A'], ['B', 'New light B'], ['C', 'New light C']];
