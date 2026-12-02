@@ -135,6 +135,7 @@ table.t tbody th{font-weight:600;color:var(--text);white-space:nowrap}
 table.res td,table.res thead th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.res tbody th{font-weight:400;white-space:normal;color:var(--body)}
 table.res tr.o th,table.res tr.o td{font-weight:600;color:var(--text)}
+table.res tr.sep th,table.res tr.sep td{border-top:1px solid var(--line2)}
 table.num{min-width:620px}
 table.num td,table.num thead th{text-align:right;font-variant-numeric:tabular-nums}
 table.num td:first-child,table.num td:nth-child(2),table.num thead th:first-child,table.num thead th:nth-child(2){text-align:left}
@@ -466,13 +467,33 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
 </section>
 
 <section id="limits">
-  <div class="wrap narrow">
+  <div class="wrap">
     <h2>Limitations</h2>
-    <ul class="lim">
+    <ul class="lim narrow">
       <li>The geometry is an input and is taken as exact; the method does not reconstruct it.</li>
       <li>Thin translucent things are handled badly: sheer curtains turn grey with ragged edges, glass lampshades turn dark.</li>
       <li>Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.</li>
+      <li>The segmentation into regions of one material is not accurate. The mesh comes in one piece without object labels, so the agent outlines the regions on the photos. An outline sometimes takes in part of a neighbouring surface, and small or thin things can be missed; in both cases a surface gets the wrong material.</li>
     </ul>
+    <p class="narrow" style="margin-top:18px">For the bedroom we can show what the last point costs, because we also have runs from before the mesh was stitched. There the room came as 72 separate objects, each of one material in the original scene, so the true segmentation was part of the input. Both methods score higher in that setting (Table 3, Figure 5). For our method the two rows also differ in the version of the tools, so the difference is not due to the labels alone.</p>
+
+    <div class="tblwrap narrow">
+      <table class="t res">
+        <thead><tr><th></th><th>Original lighting</th><th>New lighting</th></tr></thead>
+        <tbody>
+          <tr><th>Baseline, 72 objects with their true labels</th><td>31.45</td><td>31.95</td></tr>
+          <tr><th>Baseline, one stitched mesh</th><td>27.36</td><td>28.20</td></tr>
+          <tr class="sep"><th>Agent with the tools (an earlier version), 72 objects with their true labels</th><td>33.94</td><td>35.98</td></tr>
+          <tr><th>Agent with the tools, one stitched mesh</th><td>29.27</td><td>34.95</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap"><b>Table 3.</b> The bedroom with and without the true object labels. PSNR in dB, median over the held-out views; for the new lighting, mean over the three set-ups.</p>
+
+    <figure class="fig">
+      <div class="tri plain"><figure><img src="assets/img/seg_photo.jpg" alt="Photo of the bedroom" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/seg_labels.jpg" alt="Our result with the true object labels" loading="lazy"><span class="tag">True object labels</span></figure><figure><img src="assets/img/seg_stitched.jpg" alt="Our result on the stitched mesh" loading="lazy"><span class="tag">Stitched mesh</span></figure></div>
+      <figcaption><b>Figure 5.</b> A held-out view of the bedroom under the original lighting: the photo, our result with the true object labels, and our result on the stitched mesh, where the agent outlines the regions.</figcaption>
+    </figure>
   </div>
 </section>
 </main>
