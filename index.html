@@ -291,6 +291,14 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
         <div><span class="sw" style="background:#b39f85"></span>the photo</div>
       </div>
     </div>
+    <p style="margin-top:24px">The brightness scale is not the only thing the photos leave open. In our experiments, several questions about materials could not be settled by fitting, and had to be decided from what the object is:</p>
+    <ul class="lim">
+      <li><strong>Metal or not.</strong> At a single surface point, a rough metal and a rough matte surface explain the photos equally well. In one run a bed sheet was fitted as a rough metal and lost its pattern. A dark metal can likewise be mistaken for a non-metal with a highlight. The fit was least reliable on small objects, dark surfaces and very rough materials.</li>
+      <li><strong>Glass.</strong> Clear glass has to be pointed out. Wine glasses that were left in an ordinary region came out as solid, opaque objects.</li>
+      <li><strong>Things that light passes through.</strong> The roller blind in the kitchen glows with daylight from behind. Treated as an ordinary opaque surface, it needed an albedo of 3, which is impossible, so the agent had to decide what it is and model its glow separately.</li>
+      <li><strong>Mirrors.</strong> When the mirror was fitted like any other surface, the fit gave a metallic value between 0.7 and 0.95 and a small roughness, and the reflection in the renders was blurred. Declaring it a mirror by hand, that is, a perfect reflector of which only the reflectance is measured, worked better than fitting.</li>
+    </ul>
+    <p>This is why, in the method below, the agent states such facts (metal or not, matte or polished, glass, translucent, mirror). The tools keep them fixed during the fit and report when the photos contradict one of them.</p>
   </div>
   <div class="wrap">
     <div class="gt">
@@ -436,18 +444,6 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
       <figcaption><b>Figure 4.</b> Recovered material maps of the kitchen. The baseline has one albedo texture, with roughness and metal set by hand on nine parts; ours has a base colour per texel, and roughness, highlight strength and metal fitted per region.</figcaption>
     </figure>
 
-    <div class="narrow">
-      <h3>Discussion</h3>
-      <p>Under the original lighting the two methods are close, within 2.4 dB of each other in every room. This is expected, since both were fitted to these photos. The difference appears under new lighting. The baseline's kitchen, for example, comes out 29 to 35 % too dark when it is re-lit. During its run, the baseline's own fit gave the window a radiance of 2.8, which would have required wall albedos above 1, so it raised the window to 5.0 by hand and its albedos became too dark. With the tools, the scale between lights and albedo is fixed from the evidence described above, and three of our four rooms are within 5 % of the true brightness when re-lit.</p>
-      <p>A result that matches the photos better is not always more correct. In the bedroom, the sheer curtains are hardly visible in the photos. In one review round the agent removed them, which made the windows look cleaner and raised the score under the original lighting from 29.3 to 30.9 dB. Under new lighting, however, the score dropped by 3.9 to 5.8 dB, because a curtain that is lit from inside the room is a large bright surface (Figure 5). The numbers reported above are from the version that keeps the curtains.</p>
-      <p>The PSNR score and visual inspection catch different problems. The first runs had clearly visible errors, such as grey patches on a desk, a black roller blind and a black wine glass. The reviewers found them, but fixing them changed the scores by at most 1.5 dB. We therefore use both: the review for visible errors, and re-lighting for errors in the separation of light and material.</p>
-      <p>The apartment is the hardest of the four rooms, and the two methods score about the same there. The room is white and is lit by 120 light sources, many of which are not visible in any photo, and by strong inter-reflection. In this situation the strength of the lights and the albedo of the walls cannot be separated from the photos, and both methods come out too dark when re-lit.</p>
-    </div>
-    <figure class="fig">
-      <div class="tri plain"><figure><img src="assets/img/curtain_O_true.jpg" alt="Photo of the bedroom" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/curtain_O_kept.jpg" alt="Our scene with the curtains kept" loading="lazy"><span class="tag">Curtains kept</span></figure><figure><img src="assets/img/curtain_O_removed.jpg" alt="Our scene with the curtains removed" loading="lazy"><span class="tag">Curtains removed</span></figure></div>
-      <div class="tri plain"><figure><img src="assets/img/curtain_A_true.jpg" alt="The true scene under a new light" loading="lazy"><span class="tag">True scene, new light</span></figure><figure><img src="assets/img/curtain_A_kept.jpg" alt="Our scene with the curtains kept, under a new light" loading="lazy"><span class="tag">Curtains kept, new light</span></figure><figure><img src="assets/img/curtain_A_removed.jpg" alt="Our scene with the curtains removed, under a new light" loading="lazy"><span class="tag">Curtains removed, new light</span></figure></div>
-      <figcaption><b>Figure 5.</b> The sheer curtains of the bedroom. Top row: under the original lighting, the version without curtains looks closer to the photo. Bottom row: under a new light, the true scene shows a lit curtain where that version shows a black window.</figcaption>
-    </figure>
   </div>
 </section>
 
