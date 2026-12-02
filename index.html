@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIR: Agentic Inverse Rendering of Indoor Lighting and Materials</title>
+<meta name="description" content="An LLM agent proposes the structure of a room's lighting and materials, and tools fit every number from the photos. The result is a Blender scene that can be rendered again under new lights.">
+<meta property="og:title" content="AIR: Agentic Inverse Rendering of Indoor Lighting and Materials">
+<meta property="og:description" content="Recovering the lights and materials of a room from photos and geometry with an LLM agent and a set of measuring tools, tested under lights that were never photographed.">
+<meta property="og:image" content="assets/img/hero_render.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141821'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23eba043'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script>if(location.search.indexOf('still')>=0)document.documentElement.className='still'</script>
+<style>
+:root{
+  --bg:#fff; --soft:#f6f7f9; --line:#e3e6eb; --line2:#c9ced7; --text:#1b1e25; --body:#343a45; --muted:#636c7a; --faint:#8b94a2;
+  --ours:#b96a12; --ours-fill:#e99a3c; --base:#2470ad; --base-fill:#57a6dd; --ink:#141821;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Consolas,monospace;
+  --w:1040px; --r:8px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--body);font-family:var(--sans);font-size:17.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:var(--base);text-underline-offset:3px;text-decoration-thickness:1px}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.narrow{max-width:800px}
+.wrap.narrow{max-width:848px}
+.wrap>h2,.wrap>.narrow{max-width:800px;margin-left:auto;margin-right:auto}
+.mono{font-family:var(--mono)}
+
+/* navigation */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:50px}
+.brand{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--text);text-decoration:none;letter-spacing:.04em}
+.nav nav{display:flex;gap:24px}
+.nav nav a{font-size:14.5px;color:var(--muted);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.nav nav a:hover,.nav nav a.act{color:var(--text);border-color:var(--ours-fill)}
+
+/* title block */
+.head{text-align:center;padding:64px 0 6px}
+.head .tagline{font-family:var(--mono);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ours)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.6vw,50px);line-height:1.14;letter-spacing:-.012em;color:var(--text);margin:14px auto 0;max-width:880px}
+.authors{margin-top:22px;font-size:20px;color:var(--text)}
+.affil{margin-top:4px;font-size:16px;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500;transition:background .2s}
+.btn:hover{background:#2c3342}
+.btn svg{width:16px;height:16px}
+.btn.alt{background:#fff;color:var(--text);border:1px solid var(--line2)}
+.btn.alt:hover{background:var(--soft)}
+
+/* figures */
+figure.fig{margin:36px 0 0}
+figure.fig>figcaption,.cap{margin:12px auto 0;max-width:800px;font-size:15px;line-height:1.5;color:var(--muted);text-align:center;text-wrap:balance}
+figure.fig>figcaption b,.cap b{color:var(--text);font-weight:600}
+.frame{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0b0e16}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:999px;padding:3px;background:#fff}
+.seg button{all:unset;cursor:pointer;font-size:14px;padding:6px 15px;border-radius:999px;color:var(--muted);transition:background .2s,color .2s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--ink);color:#fff}
+
+/* teaser */
+.stage{position:relative;aspect-ratio:16/9}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.stage img.on{opacity:1}
+.stagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-top:12px}
+.stagebar p{margin:0;font-size:15px;color:var(--muted);flex:1 1 380px}
+.stagebar p b{color:var(--text);font-weight:600}
+
+/* sections */
+section{padding:64px 0 0}
+h2{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.2;color:var(--text);margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.3;color:var(--text);margin:36px 0 10px}
+p{margin:0 0 14px}
+.abstract{font-size:18.5px;line-height:1.66}
+strong{font-weight:600;color:var(--text)}
+
+/* the ambiguity */
+.same{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin:26px 0 8px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:10px;padding:20px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--soft)}
+.pair div{text-align:center;font-size:13px;color:var(--muted)}
+.orb,.sw{display:block;width:58px;height:58px;margin:0 auto 8px;border-radius:50%}
+.sw{border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+.op{font-family:var(--serif);font-size:24px;color:var(--faint)}
+.same>.eq{font-size:14px;color:var(--muted);text-align:center;line-height:1.3}
+.same>.eq b{display:block;font-family:var(--serif);font-size:30px;font-weight:400;color:var(--text)}
+.gt{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px}
+.gt h4{margin:0 0 6px;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ours)}
+.gt p{margin:0;font-size:16px;line-height:1.55}
+
+/* overview diagram */
+.diagram{border:1px solid var(--line);border-radius:var(--r);background:var(--soft);padding:26px 24px 24px}
+.flow{display:grid;grid-template-columns:minmax(0,.8fr) 28px minmax(0,2fr) 28px minmax(0,.8fr);gap:0 8px;align-items:stretch}
+.flow h5{margin:0 0 10px;font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.io{display:flex;flex-direction:column;gap:10px}
+.io figure{margin:0}
+.io figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line2)}
+.io figcaption{margin-top:5px;font-size:13.5px;line-height:1.3;color:var(--muted);text-align:center}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--faint)}
+.arr svg{width:26px;height:14px}
+.loop{display:flex;flex-direction:column}
+.duo{flex:1;display:grid;grid-template-columns:1fr 132px 1fr;align-items:stretch}
+.who{border-radius:var(--r);padding:16px 16px 12px;border:1px solid var(--line2);background:#fff}
+.who.a{border-color:var(--ours-fill);box-shadow:inset 0 3px 0 var(--ours-fill)}
+.who.t{box-shadow:inset 0 3px 0 var(--ink)}
+.who .role{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.who.a .role{color:var(--ours)}
+.who h6{margin:4px 0 0;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2;color:var(--text)}
+.who ul{margin:10px 0 0;padding:0;list-style:none;font-size:14.5px;line-height:1.42}
+.who li{padding:6px 0;border-top:1px solid var(--line)}
+.mid{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 8px;font-size:12.5px;line-height:1.3;color:var(--muted);text-align:center}
+.mid svg{display:block;width:100%;height:12px;margin:4px 0}
+.mid .to{color:var(--ours)}
+.review{margin-top:12px;border:1px dashed var(--line2);border-radius:var(--r);background:#fff;padding:11px 14px;display:flex;align-items:center;gap:12px;font-size:14.5px;line-height:1.45}
+.review svg{flex:none;width:22px;height:22px;color:var(--ours)}
+
+/* four ideas */
+.ideas{margin:6px 0 0;padding:0;list-style:none;counter-reset:idea;display:grid;grid-template-columns:1fr 1fr;gap:6px 40px}
+.ideas li{counter-increment:idea;position:relative;padding:18px 0 0 44px;border-top:1px solid var(--line);margin-top:14px}
+.ideas li::before{content:counter(idea);position:absolute;left:0;top:14px;font-family:var(--serif);font-weight:600;font-size:30px;line-height:1;color:var(--ours-fill)}
+.ideas h4{margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:19.5px;line-height:1.3;color:var(--text)}
+.ideas p{margin:0;font-size:16.5px;line-height:1.58}
+
+/* tables */
+.tblwrap{overflow:auto;margin-top:22px}
+table.t{width:100%;border-collapse:collapse;font-size:16px;border-top:2px solid var(--text);border-bottom:2px solid var(--text)}
+table.t th,table.t td{padding:9px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+table.t thead th{border-top:0;border-bottom:1px solid var(--text);font-weight:600;color:var(--text);font-size:15px}
+table.t tbody th{font-weight:600;color:var(--text);white-space:nowrap}
+table.num{min-width:620px}
+table.num td,table.num thead th{text-align:right;font-variant-numeric:tabular-nums}
+table.num td:first-child,table.num td:nth-child(2),table.num thead th:first-child,table.num thead th:nth-child(2){text-align:left}
+table.num tr.o td{color:var(--text);font-weight:600}
+table.num tr.o td:nth-child(2){color:var(--ours)}
+table.num tr.b td:nth-child(2){color:var(--base)}
+table.num tr.sep td{border-top:1px solid var(--line2)}
+table.num tr.m td{background:var(--soft)}
+table.num tr.c td{color:var(--muted);font-style:italic}
+
+/* the kitchen, place by place */
+.places{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:26px}
+.pview{position:relative;aspect-ratio:16/9}
+.pview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.pview img.on{opacity:1}
+.pnav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}
+.pnav button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);display:inline-grid;place-items:center;margin-left:6px;color:var(--text);transition:background .2s}
+.pnav button:hover{background:var(--soft)}
+.plist{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.place{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 14px;border-top:1px solid var(--line);transition:background .2s}
+.place:first-child{border-top:0}
+.place:hover{background:var(--soft)}
+.place.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--ours-fill)}
+.place .tt{display:flex;align-items:baseline;gap:10px;font-size:16px;color:var(--text)}
+.place .tt i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.place .tt small{margin-left:auto;font-size:12.5px;color:var(--faint)}
+.place dl{display:none;margin:8px 0 4px 26px;font-size:14.5px;line-height:1.45}
+.place.on dl{display:grid;grid-template-columns:50px 1fr;gap:4px 8px}
+.place dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ours);padding-top:3px}
+.place dd{margin:0}
+
+/* results */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:20px 22px 22px}
+.card h4{margin:0;font-size:16.5px;font-weight:600;color:var(--text)}
+.card .sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.bar{display:grid;grid-template-columns:76px 1fr 78px;align-items:center;gap:12px;margin-top:10px;font-size:15px}
+.bar .track{position:relative;height:10px;border-radius:10px;background:#eceef2}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:10px;width:0;transition:width .9s cubic-bezier(.2,.7,.1,1)}
+.bar .val{font-family:var(--mono);font-size:15.5px;text-align:right;color:var(--text)}
+.bar.o .fill{background:var(--ours-fill)} .bar.o .lab{color:var(--ours);font-weight:600}
+.bar.b .fill{background:var(--base-fill)} .bar.b .lab{color:var(--base);font-weight:600}
+.bar.c .fill{background:repeating-linear-gradient(90deg,#b4bac5 0 4px,transparent 4px 8px)} .bar.c .lab{color:var(--muted)}
+.viewer{border:1px solid var(--line);border-radius:var(--r);background:var(--soft);padding:18px 18px 20px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tri figure{margin:0;position:relative;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:#0b0e16}
+.tri img{width:100%;height:100%;object-fit:cover}
+.tri .tag,.tri .db{position:absolute;font-size:12.5px;line-height:1;padding:5px 8px;border-radius:4px;background:rgba(11,14,22,.78);color:#fff}
+.tri .tag{left:8px;top:8px;font-weight:500}
+.tri .db{right:8px;bottom:8px;font-family:var(--mono)}
+.tri.plain .tag{color:#fff!important}.tri+.tri{margin-top:10px}
+.still *{transition:none!important}
+.tri figure:nth-child(2) .tag{color:#8ccaf5} .tri figure:nth-child(3) .tag{color:#ffc27a}
+.vscore{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;margin-top:10px}
+.findings{margin:0;padding:0;list-style:none}
+.findings li{padding:14px 0 2px;border-top:1px solid var(--line)}
+.findings li:first-child{border-top:0;padding-top:0}
+
+/* video */
+.film video{width:100%;aspect-ratio:16/9;background:#000}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start;margin-top:30px}
+
+/* limits, footer */
+.lim{margin:0;padding-left:20px}
+.lim li{margin-bottom:8px}
+footer{margin-top:72px;border-top:1px solid var(--line);background:var(--soft);padding:34px 0 48px;font-size:15px;color:var(--muted)}
+footer h4{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--text)}
+footer p{margin:0 0 14px;line-height:1.55}
+footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
+
+@media (max-width:900px){
+  .flow{grid-template-columns:1fr;gap:12px}.arr{transform:rotate(90deg);height:22px}
+  .io{flex-direction:row;flex-wrap:wrap}.io h5{flex:1 1 100%;margin-bottom:0}.io figure{flex:1 1 140px}
+  .places,.sum,.two,.ideas,.gt,footer .wrap{grid-template-columns:1fr}
+  .same{grid-template-columns:1fr}
+  .nav nav{gap:16px}.nav nav a:nth-child(1),.nav nav a:nth-child(3){display:none}
+}
+@media (max-width:600px){
+  body{font-size:16.5px}.wrap{padding:0 16px}.head{padding-top:40px}section{padding-top:48px}
+  .duo{grid-template-columns:1fr}.mid{flex-direction:row;padding:12px 0;gap:12px}.mid>div{flex:1}
+  .tri{grid-template-columns:1fr}.vscore{grid-template-columns:1fr}
+  .pair{padding:14px 8px;gap:6px}.orb,.sw{width:44px;height:44px}
+  .seg button{padding:6px 11px;font-size:13px}.diagram{padding:18px 14px}.viewer{padding:12px}
+  h2{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stage img,.pview img,.bar .fill{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">AIR</a>
+    <nav>
+      <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#kitchen">Example</a><a href="#results">Results</a><a href="#video">Video</a>
+      <a href="https://github.com/Ryu0523/cmu_16823_project" target="_blank" rel="noopener">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+  <div class="head">
+    <h1>AIR: Agentic Inverse Rendering of Indoor Lighting and Materials</h1>
+    <div class="authors">Chenyu Liu</div>
+    <div class="affil">Course project · 16-823 Physics-based Methods in Vision · 2026</div>
+    <div class="links">
+      <a class="btn" href="https://github.com/Ryu0523/cmu_16823_project" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.67.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 .2z"/></svg>Code</a>
+      <a class="btn" href="#video"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Video</a>
+      <a class="btn alt" href="#results">Results</a>
+    </div>
+  </div>
+
+  <figure class="fig">
+    <div class="frame stage" id="stage">
+      <img src="assets/img/hero_geometry.jpg" alt="The kitchen as bare geometry" class="on">
+      <img src="assets/img/hero_lights.jpg" alt="The bare kitchen under the recovered lights">
+      <img src="assets/img/hero_materials.jpg" alt="The recovered base colour of the kitchen">
+      <img src="assets/img/hero_render.jpg" alt="The recovered kitchen rendered again">
+    </div>
+    <div class="stagebar">
+      <div class="seg" id="tabs" role="tablist"><button class="on">Geometry</button><button>Lights</button><button>Materials</button><button>Render</button></div>
+      <p id="s-text"></p>
+    </div>
+  </figure>
+</div>
+
+<section id="abstract">
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <p class="abstract">Given photos of a room from known cameras and the room's geometry, AIR recovers the room's lights and the material of every surface, as a Blender scene that can be rendered again, also under new lights. An LLM agent does the part that needs judgement: it looks at the photos, proposes the lights, outlines regions of one material and states what photos cannot decide (metal or not, matte or polished, glass, mirror). A tool set does everything numerical: it fits the strengths and colours of the lights and the per-texel materials from the photos, and reports for every proposal what the photos support, contradict or leave open. The agent then looks at its scene next to the photos, lists what differs, finds the causes and corrects them. On four rooms, re-lit by lights that were never photographed, the result is on average <strong><span id="a-gain">6.7</span>&nbsp;dB</strong> closer to the true scene than that of the same agent without the tools.</p>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap narrow">
+    <h2>The problem and the test</h2>
+    <p>The task is to recover the lights and materials of a room from photos and geometry, well enough that the room can be re-lit. The difficulty is that a photo records only the product of the two: a brighter lamp on darker paint gives the same picture as a dimmer lamp on lighter paint. A result that reproduces its photos can therefore still be wrong, and only light that was never photographed shows it.</p>
+    <div class="same" aria-hidden="true">
+      <div class="pair">
+        <div><span class="orb" style="background:radial-gradient(circle,#fff 0,#ffd58f 34%,#f2a640 60%,rgba(242,166,64,0) 74%)"></span>bright lamp</div>
+        <span class="op">×</span>
+        <div><span class="sw" style="background:#5d5347"></span>dark paint</div>
+        <span class="op">=</span>
+        <div><span class="sw" style="background:#b39f85"></span>the photo</div>
+      </div>
+      <div class="eq"><b>=</b>same pixels</div>
+      <div class="pair">
+        <div><span class="orb" style="background:radial-gradient(circle,#ffe7bd 0,#efc078 30%,rgba(239,192,120,0) 58%)"></span>dim lamp</div>
+        <span class="op">×</span>
+        <div><span class="sw" style="background:#d9cdbb"></span>light paint</div>
+        <span class="op">=</span>
+        <div><span class="sw" style="background:#b39f85"></span>the photo</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="gt">
+      <div><h4>Given</h4><p>132 photos per room (640 × 360, 8-bit sRGB, one fixed exposure) with their cameras, and the room's geometry as one stitched mesh: no materials, no lights, no object names, no texture coordinates.</p></div>
+      <div><h4>Recovered</h4><p>Every light (type, position, size, direction, strength, colour) and a material for every surface (base colour, roughness, highlight strength, metal), exported as a Blender scene.</p></div>
+      <div><h4>Tested</h4><p>The exported scene is rendered from 18 held-out views under three sets of new lights and compared with the true scene rendered the same way. PSNR on 8-bit sRGB, median over the views.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="narrow">The method divides the work between an LLM agent and a set of tools (Figure 1). The agent looks at the photos and decides the things that need judgement: which bright patch is a lamp, which surfaces share a material, whether something is glass or metal. The tools do the numerical part. Each tool call fits one quantity from the photos, and for every statement the agent has made about the scene the tools report whether the photos support it, contradict it, or cannot tell.</p>
+
+    <figure class="fig">
+      <div class="diagram">
+        <div class="flow">
+          <div class="io">
+            <h5>Input</h5>
+            <figure><img src="assets/img/kitchen_O_true.jpg" alt="One of the photos of the kitchen" loading="lazy"><figcaption>132 photos with cameras</figcaption></figure>
+            <figure><img src="assets/img/hero_geometry.jpg" alt="The bare mesh of the kitchen" loading="lazy"><figcaption>geometry: one bare mesh</figcaption></figure>
+          </div>
+          <div class="arr"><svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 7h23M18 2l6 5-6 5"/></svg></div>
+          <div class="loop">
+            <h5>One scene, held by a tool server · every tool is one call</h5>
+            <div class="duo">
+              <div class="who a">
+                <div class="role">LLM agent</div>
+                <h6>proposes and judges</h6>
+                <ul><li>which lights exist, their type and place</li><li>which surfaces are one material</li><li>what photos cannot settle: metal, matte, glass, mirror, translucent</li><li>where a fitted map looks implausible</li></ul>
+              </div>
+              <div class="mid">
+                <div class="to">proposals<svg viewBox="0 0 120 12" fill="none" stroke="currentColor" stroke-width="1.4" preserveAspectRatio="none"><path d="M0 6h116" vector-effect="non-scaling-stroke"/><path d="M111 2l6 4-6 4" vector-effect="non-scaling-stroke"/></svg>lights, regions, facts</div>
+                <div>fitted numbers<svg viewBox="0 0 120 12" fill="none" stroke="currentColor" stroke-width="1.4" preserveAspectRatio="none"><path d="M4 6h116" vector-effect="non-scaling-stroke"/><path d="M9 2L3 6l6 4" vector-effect="non-scaling-stroke"/></svg>supported, contradicted or open</div>
+              </div>
+              <div class="who t">
+                <div class="role">Tool set</div>
+                <h6>fits and checks</h6>
+                <ul><li>strength, colour and direction of each light, with its error</li><li>base colour per texel</li><li>roughness, highlight strength and metal per region</li><li>for each fact: do the photos support it?</li></ul>
+              </div>
+            </div>
+            <div class="review">
+              <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21.5 13a8.5 8.5 0 1 1-2.6-6.1"/><path d="M19.5 2.5v4.8h-4.8"/></svg>
+              <div><strong>Review.</strong> The exported room is put next to the photos, view by view. What differs is listed first, without a reason; then the agent finds the cause of each line with the same tools and corrects it.</div>
+            </div>
+          </div>
+          <div class="arr"><svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 7h23M18 2l6 5-6 5"/></svg></div>
+          <div class="io">
+            <h5>Output</h5>
+            <figure><img src="assets/img/hero_render.jpg" alt="The recovered kitchen, rendered" loading="lazy"><figcaption>a Blender scene: lights and material maps</figcaption></figure>
+            <figure><img src="assets/img/kitchen_A_ours.jpg" alt="The recovered kitchen under new lights" loading="lazy"><figcaption>which can be re-lit</figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Figure 1.</b> Overview of the method. The agent and the baseline use the same model (Claude Opus 5.5), the same mesh and the same views. Neither is given the true lights or materials.</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>Division of work</h3>
+      <p>Table 1 lists who does what. We split the work this way because a language model is reliable at recognising what things are, but not at estimating numbers such as the radiance of a window. The photos, on the other hand, determine most of the numbers and say nothing about what things are. The agent chooses the order of the steps itself, and it can go back and change the lights after it has seen the fitted materials. There are no predefined material classes.</p>
+    </div>
+    <div class="tblwrap">
+      <table class="t">
+        <thead><tr><th></th><th>The agent decides</th><th>The tools measure</th></tr></thead>
+        <tbody>
+          <tr><th>Lights</th><td>which lights exist, their type and place; it measures emitting surfaces with its own geometry scripts</td><td>strength, colour and direction, from evidence in which the unknown albedo cancels; each value with its error</td></tr>
+          <tr><th>Regions</th><td>which surfaces are one material; facts that photos cannot settle (metal, matte, translucent, mirror)</td><td>whether the photos support or contradict each fact</td></tr>
+          <tr><th>Materials</th><td>where a fitted map is implausible; whether to go back and change lights or regions</td><td>base colour per texel; roughness, highlight strength and metal per region</td></tr>
+          <tr><th>Alternatives</th><td>which versions to save and compare</td><td>the misfit of each version on the same evidence</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap"><b>Table 1.</b> Division of work between the agent and the tools.</p>
+    <div class="narrow">
+
+      <h3>Fitting the lights</h3>
+      <p>The strength of a light cannot be read from a surface whose colour is unknown, because a darker surface under a stronger light looks the same. The light fit therefore uses only evidence that does not depend on the unknown albedo. There are four kinds: surfaces that the agent declares to be one uniform material (the brightness pattern on them then comes from the light alone), pixels that see a lamp directly, sheets that light passes through, and the constraint that no albedo can be larger than 1. Every fitted value is returned with its error. This step fixes the overall scale between the lights and the surface colours.</p>
+
+      <h3>Indirect light</h3>
+      <p>Most of the light in a room has been reflected at least once before it reaches a surface. Simulating these reflections would need the materials, which are what we are looking for. However, the photos already record how much light each visible surface point sends out. To compute the light arriving at a point, the tools collect these measured values from the surfaces that the point faces and add the direct light of the fitted lamps. The base colour of the point is then its value in the photos, minus its highlight, divided by this incoming light. No material has to be known in advance, and a mistake on one surface does not spread to the others.</p>
+
+      <h3>Review</h3>
+      <p>After a run, the exported scene is rendered and compared with the photos side by side. This is done in two separate steps. First, reviewers that see only the pairs of pictures list every place where the render does not look like the photo. They are instances of the same model and are asked not to give reasons. Second, the agent goes through the list and uses the tools to find the cause of each item, for example a region that covers the wrong surfaces, a missing light, or a wrong assumption about a material, and corrects it within a time limit.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="kitchen">
+  <div class="wrap">
+    <h2>Example: the kitchen</h2>
+    <p class="narrow">This section goes through one room. For each light and each kind of surface it lists what the agent set, what it tried, and what the tools fitted from the photos. Radiance values are in the units of the photos.</p>
+    <div class="places">
+      <div>
+        <div class="frame pview" id="pview"></div>
+        <div class="pnav"><span id="pcount"></span><span><button id="pprev" aria-label="Previous place">←</button><button id="pnext" aria-label="Next place">→</button></span></div>
+      </div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <p class="cap"><b>Figure 2.</b> Eight frames of the film. Grey frames show the bare room under the lights set so far; the bright frames show the fitted base colour. In the blue frames light means smooth, blue means rough and dark means no highlight layer; amber marks metal.</p>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="narrow">Four rooms: a kitchen, a bedroom and a classroom from Bitterli's rendering resources, and an apartment lit by 120 sources. The baseline is the same agent without the tools: it gets the photos, the cameras, the mesh, Blender and Python, writes its own inverse-rendering code and sets every number itself.</p>
+
+    <div class="sum">
+      <div class="card">
+        <h4>New lighting</h4><p class="sub">PSNR in dB, mean over three set-ups and four rooms</p>
+        <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" data-k="base_new"></span></span><span class="val" data-k="base_new"></span></div>
+        <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" data-k="ours_new"></span></span><span class="val" data-k="ours_new"></span></div>
+        <div class="bar c"><span class="lab">Ceiling</span><span class="track"><span class="fill" data-k="floor_new"></span></span><span class="val" data-k="floor_new"></span></div>
+      </div>
+      <div class="card">
+        <h4>Original lighting</h4><p class="sub">PSNR in dB against the photos, mean over four rooms</p>
+        <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" data-k="base_orig"></span></span><span class="val" data-k="base_orig"></span></div>
+        <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" data-k="ours_orig"></span></span><span class="val" data-k="ours_orig"></span></div>
+        <p class="sub" style="margin:14px 0 0">Ceiling: the true scene rendered twice with different noise seeds. Both methods reproduce the photos they were fitted to; the new lighting separates them.</p>
+      </div>
+    </div>
+
+    <div class="tblwrap"><table class="t num" id="tbl"></table></div>
+    <p class="cap"><b>Table 2.</b> PSNR in dB, median over the 18 held-out views of each room. A, B and C are the three new lightings, placed by a fixed rule and the same for every method.</p>
+
+    <figure class="fig">
+      <div class="viewer">
+        <div class="ctrl">
+          <div class="seg" id="seg-room"></div>
+          <div class="seg" id="seg-light"></div>
+        </div>
+        <div class="tri">
+          <figure><img id="v-true" alt="The true scene"><span class="tag" id="t-true"></span></figure>
+          <figure><img id="v-base" alt="The baseline's scene"><span class="tag">Baseline</span><span class="db" id="d-base"></span></figure>
+          <figure><img id="v-ours" alt="Our scene"><span class="tag">Ours</span><span class="db" id="d-ours"></span></figure>
+        </div>
+        <div class="vscore">
+          <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" id="b-base"></span></span><span class="val" id="n-base"></span></div>
+          <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" id="b-ours"></span></span><span class="val" id="n-ours"></span></div>
+        </div>
+      </div>
+      <figcaption><b>Figure 3.</b> One held-out view per room; choose the room and the lighting. The number on a picture is that view's PSNR, the bars are the room's median over 18 held-out views. <span id="v-note"></span></figcaption>
+    </figure>
+
+    <figure class="fig">
+      <div class="frame"><img src="assets/img/fig_materials.jpg" alt="Base colour, roughness and highlight strength of the kitchen: baseline above, ours below" loading="lazy"></div>
+      <figcaption><b>Figure 4.</b> Recovered material maps of the kitchen. The baseline has one albedo texture, with roughness and metal set by hand on nine parts; ours has a base colour per texel, and roughness, highlight strength and metal fitted per region.</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>Discussion</h3>
+      <p>Under the original lighting the two methods are close, within 2.4 dB of each other in every room. This is expected, since both were fitted to these photos. The difference appears under new lighting. The baseline's kitchen, for example, comes out 29 to 35 % too dark when it is re-lit. During its run, the baseline's own fit gave the window a radiance of 2.8, which would have required wall albedos above 1, so it raised the window to 5.0 by hand and its albedos became too dark. With the tools, the scale between lights and albedo is fixed from the evidence described above, and three of our four rooms are within 5 % of the true brightness when re-lit.</p>
+      <p>A result that matches the photos better is not always more correct. In the bedroom, the sheer curtains are hardly visible in the photos. In one review round the agent removed them, which made the windows look cleaner and raised the score under the original lighting from 29.3 to 30.9 dB. Under new lighting, however, the score dropped by 3.9 to 5.8 dB, because a curtain that is lit from inside the room is a large bright surface (Figure 5). The numbers reported above are from the version that keeps the curtains.</p>
+      <p>The PSNR score and visual inspection catch different problems. The first runs had clearly visible errors, such as grey patches on a desk, a black roller blind and a black wine glass. The reviewers found them, but fixing them changed the scores by at most 1.5 dB. We therefore use both: the review for visible errors, and re-lighting for errors in the separation of light and material.</p>
+      <p>The apartment is the hardest of the four rooms, and the two methods score about the same there. The room is white and is lit by 120 light sources, many of which are not visible in any photo, and by strong inter-reflection. In this situation the strength of the lights and the albedo of the walls cannot be separated from the photos, and both methods come out too dark when re-lit.</p>
+    </div>
+    <figure class="fig">
+      <div class="tri plain"><figure><img src="assets/img/curtain_O_true.jpg" alt="Photo of the bedroom" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/curtain_O_kept.jpg" alt="Our scene with the curtains kept" loading="lazy"><span class="tag">Curtains kept</span></figure><figure><img src="assets/img/curtain_O_removed.jpg" alt="Our scene with the curtains removed" loading="lazy"><span class="tag">Curtains removed</span></figure></div>
+      <div class="tri plain"><figure><img src="assets/img/curtain_A_true.jpg" alt="The true scene under a new light" loading="lazy"><span class="tag">True scene, new light</span></figure><figure><img src="assets/img/curtain_A_kept.jpg" alt="Our scene with the curtains kept, under a new light" loading="lazy"><span class="tag">Curtains kept, new light</span></figure><figure><img src="assets/img/curtain_A_removed.jpg" alt="Our scene with the curtains removed, under a new light" loading="lazy"><span class="tag">Curtains removed, new light</span></figure></div>
+      <figcaption><b>Figure 5.</b> The sheer curtains of the bedroom. Top row: under the original lighting, the version without curtains looks closer to the photo. Bottom row: under a new light, the true scene shows a lit curtain where that version shows a black window.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <h2>Video</h2>
+    <p class="narrow">The video goes through the four rooms, starting from the bare geometry. For each light and each kind of surface it shows what the agent set, what it tried, and what the tools fitted. It is two minutes long and has no sound.</p>
+    <figure class="fig" style="margin-top:22px">
+      <div class="frame film"><video controls preload="none" playsinline poster="assets/img/poster_agent.jpg" src="assets/air_agent.mp4"></video></div>
+      <figcaption><b>Agent with the tools.</b> Four rooms, place by place (2:00).</figcaption>
+    </figure>
+    <div class="two">
+      <figure class="fig" style="margin:0">
+        <div class="frame film"><video controls preload="none" playsinline poster="assets/img/poster_baseline.jpg" src="assets/air_baseline.mp4"></video></div>
+        <figcaption><b>Baseline.</b> The same rooms, in the order of its log (2:29).</figcaption>
+      </figure>
+      <p style="margin:0;font-size:16.5px">Without the tools, the agent wrote its own pipeline. In the kitchen it ray-cast every pixel onto the mesh, averaged the photos per surface point, found the emitters from statistics per mesh piece, fitted the light strengths by inverse radiosity, and then repeated a loop of rendering all views, comparing them with the photos and correcting the albedo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap narrow">
+    <h2>Limitations</h2>
+    <ul class="lim">
+      <li><strong>The geometry is an input.</strong> It is taken as exact and contains the emitting surfaces as geometry; the method does not reconstruct it, and reconstructed geometry would be harder.</li>
+      <li><strong>Thin translucent things are handled badly.</strong> Sheer curtains turn grey with ragged edges, glass lampshades turn dark.</li>
+      <li><strong>Four synthetic rooms.</strong> Noise-free renders with a known camera response; real photographs were not tried, and the tools were developed on these same rooms.</li>
+      <li><strong>One run per room.</strong> No run was repeated, so there is no variance estimate; differences near 1 dB carry no weight.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>Code</h4>
+      <p><a href="https://github.com/Ryu0523/cmu_16823_project" target="_blank" rel="noopener">github.com/Ryu0523/cmu_16823_project</a> (MIT licence): the tool set, the agent runner built on the Claude Agent SDK, and the scripts that rebuild the three Bitterli rooms. Ray tracing with Mitsuba 3; scenes, pictures and the evaluation in Blender Cycles.</p>
+    </div>
+    <div>
+      <h4>Scenes</h4>
+      <p>"Country Kitchen" by Jay-Artist (CC BY 3.0), "Bedroom" by SlykDrako (CC0) and "Japanese Classroom" by NovaZeeke (CC BY 3.0), as published in <a href="https://benedikt-bitterli.me/resources/" target="_blank" rel="noopener">Benedikt Bitterli's rendering resources</a> and re-built in Blender. The apartment is an Unreal Engine interior converted to Blender.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+(function(){
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const D = window.AIR_DATA;
+  const f2 = x => x.toFixed(2), f1 = x => x.toFixed(1);
+
+  // which section the reader is in
+  const links = $$('.nav nav a[href^="#"]');
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('act', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-45% 0px -50% 0px'});
+  $$('section[id]').forEach(s => spy.observe(s));
+
+  // teaser: four layers of the recovered kitchen
+  const L = [
+    ['Input.', 'The kitchen as it is given: 132 photos and one bare mesh, without materials, lights, object names or texture coordinates.'],
+    ['Lights.', 'A window, a pendant lamp and the glow of a blind: placed by the agent, their strength and colour fitted by the tools from the photos.'],
+    ['Materials.', 'A base colour for every point; roughness, highlight strength and metal fitted per region.'],
+    ['Result.', 'The recovered room rendered again. It is a Blender scene with its lights and material maps, and can be re-lit.']
+  ];
+  const imgs = $$('#stage img'), tabs = $$('#tabs button');
+  let timer = null, auto = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function show(i, user){
+    imgs.forEach((m, k) => m.classList.toggle('on', k === i));
+    tabs.forEach((b, k) => b.classList.toggle('on', k === i));
+    $('#s-text').innerHTML = '<b>' + L[i][0] + '</b> ' + L[i][1];
+    clearTimeout(timer);
+    if (user) auto = false;
+    if (auto) timer = setTimeout(() => show((i + 1) % 4), 4500);
+  }
+  tabs.forEach((b, k) => b.addEventListener('click', () => show(k, true)));
+  const still = document.documentElement.classList.contains('still');
+  show(still ? 3 : 0, still);
+
+  // the kitchen, place by place
+  const P = [
+    ['The window', 'light', 'An area light on the window\u2019s plane, 1.46 × 2.18 m', 'Its direction freed (0.8° off), then turned straight into the room', 'Radiance 2.6, nearly white'],
+    ['The pendant lamp', 'light', 'A light in the opening of the shade', 'A square at the rim; then a disk 0.42 m across, measured with rays', 'A warm light, radiance 26 / 22 / 17'],
+    ['The roller blind', 'light', 'A lamp just in front of the blind, 1.33 × 0.27 m', 'A translucent sheet; an opaque sheet, whose albedo came out at 3', 'Radiance 0.9'],
+    ['Walls and ceiling', 'material', 'Matte, one plain colour each', '', 'The base colour; no highlight layer'],
+    ['Floor, table, worktop, tiles', 'material', 'Textured: the colour may change from point to point', 'The table set matte: the photos asked for a highlight, and the fact was withdrawn', 'A base colour per point'],
+    ['Their gloss', 'material', '', '', 'One roughness and one highlight strength per surface: roughness 0.33, 0.18, 0.24 and 0.25'],
+    ['Hood, pots, lamp shade, panel', 'material', 'Metal; the panel behind the cooker polished', '', 'The metal\u2019s colour; roughness 0.29 to 0.41'],
+    ['Wine glasses, microwave door', 'material', 'The glasses clear glass; the door\u2019s window a surface of its own, polished', 'The glasses left in a solid, polished region at first: they came out opaque', 'The window\u2019s gloss: roughness 0.12']
+  ];
+  const pv = $('#pview'), pl = $('#plist');
+  P.forEach((p, i) => {
+    const im = new Image(); im.alt = 'The kitchen: ' + p[0]; im.loading = i ? 'lazy' : 'eager'; im.src = 'assets/img/place_' + (i + 1) + '.jpg'; pv.appendChild(im);
+    const b = document.createElement('button'); b.className = 'place';
+    const rows = [['Set', p[2]], ['Tried', p[3]], ['Fitted', p[4]]].filter(r => r[1]).map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+    b.innerHTML = '<div class="tt"><i>' + (i + 1) + '</i><span>' + p[0] + '</span><small>' + p[1] + '</small></div><dl>' + rows + '</dl>';
+    b.addEventListener('click', () => place(i)); pl.appendChild(b);
+  });
+  let pc = 0;
+  function place(i){
+    pc = (i + P.length) % P.length;
+    $$('img', pv).forEach((m, k) => m.classList.toggle('on', k === pc));
+    $$('.place', pl).forEach((b, k) => b.classList.toggle('on', k === pc));
+    $('#pcount').textContent = (pc + 1) + ' of ' + P.length + ' · ' + P[pc][0];
+  }
+  $('#pprev').addEventListener('click', () => place(pc - 1)); $('#pnext').addEventListener('click', () => place(pc + 1));
+  place(0);
+
+  // results: the summary
+  const W = x => Math.max(0, Math.min(100, (x - 10) / (46 - 10) * 100)) + '%';          // bars run from 10 to 46 dB
+  $$('.val[data-k]').forEach(e => e.textContent = f2(D.mean[e.dataset.k]) + ' dB');
+  requestAnimationFrame(() => $$('.fill[data-k]').forEach(f => f.style.width = W(D.mean[f.dataset.k])));
+  $('#a-gain').textContent = f1(D.mean.ours_new - D.mean.base_new);
+
+  // results: the table
+  let h = '<thead><tr><th>Room</th><th>Method</th><th>New A</th><th>New B</th><th>New C</th><th>Original</th></tr></thead><tbody>';
+  D.rooms.forEach((r, i) => {
+    [['base', 'baseline', 'b'], ['ours', 'ours', 'o']].forEach((m, j) => {
+      h += '<tr class="' + m[2] + (j === 0 && i ? ' sep' : '') + '"><td>' + (j === 0 ? r.name : '') + '</td><td>' + m[1] + '</td>' + ['A', 'B', 'C', 'O'].map(S => '<td>' + f2(r.lights[S][m[0]]) + '</td>').join('') + '</tr>';
+    });
+    h += '<tr class="c"><td></td><td>ceiling</td>' + ['A', 'B', 'C'].map(S => '<td>' + f2(r.lights[S].floor) + '</td>').join('') + '<td>–</td></tr>';
+  });
+  h += '<tr class="m b sep"><td>Mean</td><td>baseline</td><td colspan="3" style="text-align:center">' + f2(D.mean.base_new) + '</td><td>' + f2(D.mean.base_orig) + '</td></tr>'
+     + '<tr class="m o"><td></td><td>ours</td><td colspan="3" style="text-align:center">' + f2(D.mean.ours_new) + '</td><td>' + f2(D.mean.ours_orig) + '</td></tr>'
+     + '<tr class="m c"><td></td><td>ceiling</td><td colspan="3" style="text-align:center">' + f2(D.mean.floor_new) + '</td><td>–</td></tr></tbody>';
+  $('#tbl').innerHTML = h;
+
+  // results: the comparison
+  const LIGHTS = [['O', 'Original light'], ['A', 'New light A'], ['B', 'New light B'], ['C', 'New light C']];
+  let room = 0, light = 'A';
+  const sr = $('#seg-room'), sl = $('#seg-light');
+  D.rooms.forEach((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.addEventListener('click', () => { room = i; view(); }); sr.appendChild(b); });
+  LIGHTS.forEach(l => { const b = document.createElement('button'); b.textContent = l[1]; b.dataset.s = l[0]; b.addEventListener('click', () => { light = l[0]; view(); }); sl.appendChild(b); });
+  function view(){
+    const r = D.rooms[room], x = r.lights[light];
+    $$('button', sr).forEach((b, i) => b.classList.toggle('on', i === room));
+    $$('button', sl).forEach(b => b.classList.toggle('on', b.dataset.s === light));
+    ['true', 'base', 'ours'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg'; });
+    $('#t-true').textContent = light === 'O' ? 'Photo' : 'True scene, re-lit';
+    $('#d-base').textContent = f1(x.base_view) + ' dB'; $('#d-ours').textContent = f1(x.ours_view) + ' dB';
+    $('#n-base').textContent = f2(x.base) + ' dB'; $('#n-ours').textContent = f2(x.ours) + ' dB';
+    $('#b-base').style.width = W(x.base); $('#b-ours').style.width = W(x.ours);
+    $('#v-note').textContent = light === 'O' ? 'Under the original light the reference is the photo itself.'
+      : 'Here two renders of the true scene agree to ' + f1(x.floor) + ' dB; mean brightness over the truth is ' + f2(x.lum_base) + ' for the baseline and ' + f2(x.lum_ours) + ' for ours.';
+  }
+  view();
+})();
+</script>
+</body>
+</html>
