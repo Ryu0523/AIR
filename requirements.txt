@@ -1,0 +1,15 @@
+# One Python 3.11 environment for everything. Versions: what the results were made with; newer ones were not tried.
+# PyTorch with CUDA is installed first, from https://pytorch.org (2.11 with CUDA 12.8 was used).
+
+# the tool set (lptk6, lptk3)
+numpy>=2.4
+scipy>=1.16
+pillow>=11
+opencv-python>=5.0
+imageio>=2.38
+open3d>=0.20
+OpenEXR>=3.5
+mitsuba>=3.9          # its cuda_ad_rgb variant is used: an NVIDIA GPU with a current driver (OptiX)
+
+# the agent (agent/run.py): Claude Code's loop and tools; brings a Claude Code binary of about 400 MB
+claude-agent-sdk>=0.2.189

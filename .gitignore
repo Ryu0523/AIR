@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+
+# runs and scenes are data, not code
+/runs/
+/RUNS/
+/scenes/
+/SCENES/
+*.blend1
+
+# credentials never go into the repository
+.env
+*.key
+KEY.txt
+*api_key*
+claude_api*.txt
