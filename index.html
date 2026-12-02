@@ -437,7 +437,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
           <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" id="b-ours"></span></span><span class="val" id="n-ours"></span></div>
         </div>
       </div>
-      <figcaption><b>Figure 3.</b> One held-out view per room; choose the room and the lighting. The number on a picture is that view's PSNR, the bars are the room's median over 18 held-out views. <span id="v-note"></span></figcaption>
+      <figcaption><b>Figure 3.</b> One held-out view per room; choose the room and the lighting. Under the evaluation's lightings (A, B, C and the original one) the number on a picture is that view's PSNR and the bars are the room's median over 18 held-out views. <span id="v-note"></span></figcaption>
     </figure>
 
     <figure class="fig">
@@ -588,13 +588,18 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
   $('#a-gain').textContent = f1(D.mean.ours_new - D.mean.base_new);
 
   // results: the comparison
-  const LIGHTS = [['O', 'Original light'], ['A', 'New light A'], ['B', 'New light B'], ['C', 'New light C']];
-  let room = 0, light = 'A';
+  const LIGHTS = [['S', 'Sun and haze'], ['A', 'New light A'], ['B', 'New light B'], ['C', 'New light C'], ['O', 'Original light']];
+  const SUN = 'kitchen,bedroom,classroom'.split(',');          // the rooms that have the sun pictures
+  let room = 0, light = 'S';
   const sr = $('#seg-room'), sl = $('#seg-light');
   D.rooms.forEach((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.addEventListener('click', () => { room = i; view(); }); sr.appendChild(b); });
   LIGHTS.forEach(l => { const b = document.createElement('button'); b.textContent = l[1]; b.dataset.s = l[0]; b.addEventListener('click', () => { light = l[0]; view(); }); sl.appendChild(b); });
   function view(){
-    const r = D.rooms[room], x = r.lights[light];
+    const r = D.rooms[room];
+    if (light === 'S' && !SUN.includes(r.id)) light = 'A';
+    $$('button', sl).forEach(b => { if (b.dataset.s === 'S') b.style.display = SUN.includes(r.id) ? '' : 'none'; });
+    const scored = light !== 'S', x = r.lights[scored ? light : 'A'];
+    $$('.tri .db').forEach(e => e.style.display = scored ? '' : 'none'); $('.vscore').style.display = scored ? '' : 'none';
     $$('button', sr).forEach((b, i) => b.classList.toggle('on', i === room));
     $$('button', sl).forEach(b => b.classList.toggle('on', b.dataset.s === light));
     ['true', 'base', 'ours'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg'; });
@@ -602,7 +607,8 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
     $('#d-base').textContent = f1(x.base_view) + ' dB'; $('#d-ours').textContent = f1(x.ours_view) + ' dB';
     $('#n-base').textContent = f2(x.base) + ' dB'; $('#n-ours').textContent = f2(x.ours) + ' dB';
     $('#b-base').style.width = W(x.base); $('#b-ours').style.width = W(x.ours);
-    $('#v-note').textContent = light === 'O' ? 'Under the original light the reference is the photo itself.'
+    $('#v-note').textContent = !scored ? 'For "Sun and haze" the window is opened, a landscape and a low sun are put outside and a thin haze fills the room; these pictures were rendered for viewing and carry no score.'
+      : light === 'O' ? 'Under the original light the reference is the photo itself.'
       : 'Here two renders of the true scene agree to ' + f1(x.floor) + ' dB; mean brightness over the truth is ' + f2(x.lum_base) + ' for the baseline and ' + f2(x.lum_ours) + ' for ours.';
   }
   view();
