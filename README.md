@@ -1,5 +1,9 @@
 # AIR: Agentic inverse rendering of indoor lighting and materials
 
+**[Project page](https://ryu0523.github.io/cmu_16823_project/)** · **[Video](https://ryu0523.github.io/cmu_16823_project/#video)**
+
+![The kitchen in four stages: the bare geometry that is given, the recovered lights, the recovered materials, and the scene rendered again](media/teaser.jpg)
+
 Given photos of a room from known cameras and the room's geometry, this program recovers the room's lights and the
 material of every surface, as a Blender scene that can be rendered again, also under new lights.
 
@@ -9,6 +13,8 @@ not, matte or polished, glass, mirror). A tool set does everything numerical: it
 lights and the per-texel materials from the photos, and reports for every proposal what the photos support,
 contradict or leave open. The agent then looks at its scene next to the photos, lists what differs, finds the causes
 and corrects them.
+
+![Overview of the method: the agent proposes and judges, the tool set fits and checks](media/method.png)
 
 | folder | what it is |
 |---|---|
@@ -27,6 +33,17 @@ separated). PSNR in dB, median over the views, mean over the rooms and, for the 
 |---|---|---|
 | baseline: the same agent without the tools (it works in Blender with scripts of its own) | 25.94 | 23.78 |
 | agent with the tools | **27.54** | **30.47** |
+| upper bound: the true scene rendered again with another random seed | – | 34.97 |
+
+![The kitchen under a new lighting at two held-out views: the true scene, the baseline, ours](media/relit.jpg)
+
+The kitchen under one of the new lightings, at two held-out views. The
+[project page](https://ryu0523.github.io/cmu_16823_project/#results) shows every room under every lighting.
+
+[![The film: four rooms, from the bare geometry to a scene that can be rendered again](media/video.jpg)](https://ryu0523.github.io/cmu_16823_project/#video)
+
+The film (two minutes, no sound) goes through the four rooms: for each light and each kind of surface, what the agent
+set, what it tried and what the tools fitted. The picture links to it on the project page.
 
 ## Requirements
 
@@ -156,6 +173,9 @@ Five steps with the real API and a stand-in tool server (no GPU, about ten to tw
 - The geometry is an input and is taken as exact; the method does not reconstruct it.
 - Thin translucent things are handled badly: sheer curtains turn grey with ragged edges, glass lampshades turn dark.
 - Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.
+- The regions of one material, which the agent outlines on the photos, are not accurate: their borders are ragged, and
+  a small thing that is missed gets the wrong material (the wine glasses of the kitchen came out opaque until they
+  were outlined as glass). Pictures are on the [project page](https://ryu0523.github.io/cmu_16823_project/#limits).
 
 ## License
 
