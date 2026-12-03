@@ -2,6 +2,8 @@
 
 **[Project page](https://ryu0523.github.io/AIR/)** · **[Video](https://ryu0523.github.io/AIR/#video)**
 
+This is a course project for CMU 16-823 Physics-based Methods in Vision (Carnegie Mellon University, 2026).
+
 ![The kitchen in four stages: the bare geometry that is given, the recovered lights, the recovered materials, and the scene rendered again](media/teaser.jpg)
 
 Given photos of a room from known cameras and the room's geometry, this program recovers the room's lights and the
