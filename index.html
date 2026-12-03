@@ -17,6 +17,7 @@
 :root{
   --bg:#fff; --soft:#f6f7f9; --line:#e3e6eb; --line2:#c9ced7; --text:#1b1e25; --body:#343a45; --muted:#636c7a; --faint:#8b94a2;
   --ours:#b96a12; --ours-fill:#e99a3c; --base:#2470ad; --base-fill:#57a6dd; --ink:#141821;
+  --iris:#2b7d62; --iris-fill:#62b896; --fipt:#6b4fa3; --fipt-fill:#a28bd3;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
   --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Consolas,monospace;
@@ -179,6 +180,8 @@ table.num tr.c td{color:var(--muted);font-style:italic}
 .bar.o .fill{background:var(--ours-fill)} .bar.o .lab{color:var(--ours);font-weight:600}
 .bar.b .fill{background:var(--base-fill)} .bar.b .lab{color:var(--base);font-weight:600}
 .bar.c .fill{background:repeating-linear-gradient(90deg,#b4bac5 0 4px,transparent 4px 8px)} .bar.c .lab{color:var(--muted)}
+.bar.i .fill{background:var(--iris-fill)} .bar.i .lab{color:var(--iris);font-weight:600}
+.bar.f .fill{background:var(--fipt-fill)} .bar.f .lab{color:var(--fipt);font-weight:600}
 .viewer{border:1px solid var(--line);border-radius:var(--r);background:var(--soft);padding:18px 18px 20px}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -190,6 +193,9 @@ table.num tr.c td{color:var(--muted);font-style:italic}
 .tri.plain .tag{color:#fff!important}.tri+.tri{margin-top:10px}
 .still *{transition:none!important}
 .tri figure:nth-child(2) .tag{color:#8ccaf5} .tri figure:nth-child(3) .tag{color:#ffc27a}
+.tri.five{grid-template-columns:repeat(6,1fr)} .tri.five figure{grid-column:span 2}
+.tri.five figure:nth-child(4){grid-column:2/span 2} .tri.five figure:nth-child(5){grid-column:4/span 2}
+.tri.five figure:nth-child(4) .tag{color:#9fe0c4} .tri.five figure:nth-child(5) .tag{color:#cbb8f2}
 .vscore{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;margin-top:10px}
 .findings{margin:0;padding:0;list-style:none}
 .findings li{padding:14px 0 2px;border-top:1px solid var(--line)}
@@ -217,7 +223,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
 @media (max-width:600px){
   body{font-size:16.5px}.wrap{padding:0 16px}.head{padding-top:40px}section{padding-top:48px}
   .duo{grid-template-columns:1fr}.mid{flex-direction:row;padding:12px 0;gap:12px}.mid>div{flex:1}
-  .tri{grid-template-columns:1fr}.vscore{grid-template-columns:1fr}
+  .tri,.tri.five{grid-template-columns:1fr}.tri.five figure{grid-column:auto!important}.vscore{grid-template-columns:1fr}
   .pair{padding:14px 8px;gap:6px}.orb,.sw{width:44px;height:44px}
   .seg button{padding:6px 11px;font-size:13px}.diagram{padding:18px 14px}.viewer{padding:12px}
   h2{font-size:26px}
@@ -408,12 +414,15 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
   <div class="wrap">
     <h2>Results</h2>
     <p class="narrow">Four rooms (a kitchen, a bedroom and a classroom from Bitterli's rendering resources, and an apartment), 132 photos each. The recovered scene is rendered from held-out cameras and compared with the true scene: under the lighting of the photos, and under three new lightings, which is the test of whether lights and materials were separated.</p>
+    <p class="narrow">Two optimisation methods for indoor inverse rendering are run on the same rooms as well, with the same mesh and the same views and their published settings: <a href="https://irisldr.github.io/">IRIS</a> (Lin et al. 2025) reads the 8-bit photos, <a href="https://jerrypiglet.github.io/fipt-ucsd/">FIPT</a> (Wu et al. 2023) needs HDR pictures and reads HDR renders of the same views. In both path tracers one error in the weights of light sampling was corrected (<a href="https://github.com/facebookresearch/iris/pull/5">the fix</a>).</p>
 
     <div class="tblwrap narrow">
       <table class="t res">
         <thead><tr><th></th><th>Original lighting</th><th>New lighting</th></tr></thead>
         <tbody>
           <tr><th>Baseline: the same agent without the tools (it works in Blender with scripts of its own)</th><td data-k="base_orig">25.94</td><td data-k="base_new">23.78</td></tr>
+          <tr><th>IRIS (optimisation, from the 8-bit photos)</th><td data-k="iris_orig">14.73</td><td data-k="iris_new">21.06</td></tr>
+          <tr><th>FIPT (optimisation, from HDR renders of the same views)</th><td data-k="fipt_orig">19.50</td><td data-k="fipt_new">22.98</td></tr>
           <tr class="o"><th>Agent with the tools</th><td data-k="ours_orig">27.54</td><td data-k="ours_new">30.47</td></tr>
           <tr><th>Upper bound: the true scene rendered again with another random seed</th><td>–</td><td data-k="floor_new">34.97</td></tr>
         </tbody>
@@ -427,13 +436,17 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
           <div class="seg" id="seg-room"></div>
           <div class="seg" id="seg-light"></div>
         </div>
-        <div class="tri">
+        <div class="tri five">
           <figure><img id="v-true" alt="The true scene"><span class="tag" id="t-true"></span></figure>
           <figure><img id="v-base" alt="The baseline's scene"><span class="tag">Baseline</span></figure>
           <figure><img id="v-ours" alt="Our scene"><span class="tag">Ours</span></figure>
+          <figure><img id="v-iris" alt="The scene IRIS recovered"><span class="tag">IRIS</span></figure>
+          <figure><img id="v-fipt" alt="The scene FIPT recovered"><span class="tag">FIPT</span></figure>
         </div>
         <div class="vscore">
           <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" id="b-base"></span></span><span class="val" id="n-base"></span></div>
+          <div class="bar i"><span class="lab">IRIS</span><span class="track"><span class="fill" id="b-iris"></span></span><span class="val" id="n-iris"></span></div>
+          <div class="bar f"><span class="lab">FIPT</span><span class="track"><span class="fill" id="b-fipt"></span></span><span class="val" id="n-fipt"></span></div>
           <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" id="b-ours"></span></span><span class="val" id="n-ours"></span></div>
         </div>
       </div>
@@ -602,10 +615,9 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
     $('.vscore').style.display = scored ? '' : 'none';
     $$('button', sr).forEach((b, i) => b.classList.toggle('on', i === room));
     $$('button', sl).forEach(b => b.classList.toggle('on', b.dataset.s === light));
-    ['true', 'base', 'ours'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg'; });
+    ['true', 'base', 'ours', 'iris', 'fipt'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg'; });
     $('#t-true').textContent = light === 'O' ? 'Photo' : 'True scene, re-lit';
-    $('#n-base').textContent = f2(x.base) + ' dB'; $('#n-ours').textContent = f2(x.ours) + ' dB';
-    $('#b-base').style.width = W(x.base); $('#b-ours').style.width = W(x.ours);
+    ['base', 'iris', 'fipt', 'ours'].forEach(k => { $('#n-' + k).textContent = f2(x[k]) + ' dB'; $('#b-' + k).style.width = W(x[k]); });
   }
   view();
 })();
