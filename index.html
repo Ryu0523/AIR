@@ -429,15 +429,15 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
         </div>
         <div class="tri">
           <figure><img id="v-true" alt="The true scene"><span class="tag" id="t-true"></span></figure>
-          <figure><img id="v-base" alt="The baseline's scene"><span class="tag">Baseline</span><span class="db" id="d-base"></span></figure>
-          <figure><img id="v-ours" alt="Our scene"><span class="tag">Ours</span><span class="db" id="d-ours"></span></figure>
+          <figure><img id="v-base" alt="The baseline's scene"><span class="tag">Baseline</span></figure>
+          <figure><img id="v-ours" alt="Our scene"><span class="tag">Ours</span></figure>
         </div>
         <div class="vscore">
           <div class="bar b"><span class="lab">Baseline</span><span class="track"><span class="fill" id="b-base"></span></span><span class="val" id="n-base"></span></div>
           <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" id="b-ours"></span></span><span class="val" id="n-ours"></span></div>
         </div>
       </div>
-      <figcaption><b>Figure 3.</b> One held-out view per room; choose the room and the lighting. Under the evaluation's lightings (A, B, C and the original one) the number on a picture is that view's PSNR and the bars are the room's median over 18 held-out views. <span id="v-note"></span></figcaption>
+      <figcaption><b>Figure 3.</b> One held-out view per room; choose the room and the lighting. Under the evaluation's lightings (A, B, C and the original one) the bars give the room's PSNR, the median over its 18 held-out views. <span id="v-note"></span></figcaption>
     </figure>
 
     <figure class="fig">
@@ -599,12 +599,11 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
     if (light === 'S' && !SUN.includes(r.id)) light = 'A';
     $$('button', sl).forEach(b => { if (b.dataset.s === 'S') b.style.display = SUN.includes(r.id) ? '' : 'none'; });
     const scored = light !== 'S', x = r.lights[scored ? light : 'A'];
-    $$('.tri .db').forEach(e => e.style.display = scored ? '' : 'none'); $('.vscore').style.display = scored ? '' : 'none';
+    $('.vscore').style.display = scored ? '' : 'none';
     $$('button', sr).forEach((b, i) => b.classList.toggle('on', i === room));
     $$('button', sl).forEach(b => b.classList.toggle('on', b.dataset.s === light));
     ['true', 'base', 'ours'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg'; });
     $('#t-true').textContent = light === 'O' ? 'Photo' : 'True scene, re-lit';
-    $('#d-base').textContent = f1(x.base_view) + ' dB'; $('#d-ours').textContent = f1(x.ours_view) + ' dB';
     $('#n-base').textContent = f2(x.base) + ' dB'; $('#n-ours').textContent = f2(x.ours) + ' dB';
     $('#b-base').style.width = W(x.base); $('#b-ours').style.width = W(x.ours);
     $('#v-note').textContent = !scored ? 'For "Sun and haze" the window is opened, a landscape and a low sun are put outside and a thin haze fills the room; these pictures were rendered for viewing and carry no score.'
