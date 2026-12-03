@@ -30,10 +30,15 @@ Four rooms (a kitchen, a bedroom and a classroom from [Bitterli's rendering reso
 and an apartment), 132 photos each. The recovered scene is rendered from held-out cameras and compared with the true
 scene: under the lighting of the photos, and under three new lightings (the test of whether lights and materials were
 separated). PSNR in dB, median over the views, mean over the rooms and, for the new lighting, over the three set-ups.
+IRIS and FIPT, two optimisation methods for indoor inverse rendering, get the same mesh and views and run with their
+published settings; in both path tracers one error in the weights of light sampling was corrected
+([the fix](https://github.com/facebookresearch/iris/pull/5)).
 
 | | original lighting | new lighting |
 |---|---|---|
 | baseline: the same agent without the tools (it works in Blender with scripts of its own) | 25.94 | 23.78 |
+| [IRIS](https://irisldr.github.io/) (optimisation, from the 8-bit photos) | 14.73 | 21.06 |
+| [FIPT](https://jerrypiglet.github.io/fipt-ucsd/) (optimisation, from HDR renders of the same views) | 19.50 | 22.98 |
 | agent with the tools | **27.54** | **30.47** |
 | upper bound: the true scene rendered again with another random seed | – | 34.97 |
 
