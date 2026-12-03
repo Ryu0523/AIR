@@ -450,7 +450,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
           <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" id="b-ours"></span></span><span class="val" id="n-ours"></span></div>
         </div>
       </div>
-      <figcaption><b>Figure 3.</b> The bars give the PSNR over the 18 held-out views of each room. "Sun and haze" shows the rooms re-lit by a low sun through the window, with a thin haze; it is shown for the look of the relighting and has no score.</figcaption>
+      <figcaption><b>Figure 3.</b> The bars give the PSNR over the 18 held-out views of each room. "Sun and haze" shows the rooms re-lit by a low sun through the window, with a thin haze; it is shown for the look of the relighting and has no score. Dark pictures under the new lights are brightened for viewing, by one factor for all five pictures of a room and light.</figcaption>
     </figure>
 
     <figure class="fig">
@@ -533,7 +533,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
   </div>
 </footer>
 
-<script src="assets/data.js?v=20261203"></script>
+<script src="assets/data.js?v=20261203b"></script>
 <script>
 (function(){
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -615,7 +615,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
     $('.vscore').style.display = scored ? '' : 'none';
     $$('button', sr).forEach((b, i) => b.classList.toggle('on', i === room));
     $$('button', sl).forEach(b => b.classList.toggle('on', b.dataset.s === light));
-    ['true', 'base', 'ours', 'iris', 'fipt'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg'; });
+    ['true', 'base', 'ours', 'iris', 'fipt'].forEach(k => { $('#v-' + k).src = 'assets/img/' + r.id + '_' + light + '_' + k + '.jpg?v=20261203b'; });      // the version: pictures re-made under the same names
     $('#t-true').textContent = light === 'O' ? 'Photo' : 'True scene, re-lit';
     ['base', 'iris', 'fipt', 'ours'].forEach(k => { $('#n-' + k).textContent = f2(x[k]) + ' dB'; $('#b-' + k).style.width = W(x[k]); });
   }

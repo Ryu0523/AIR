@@ -65,6 +65,11 @@ window.AIR_DATA = {
      "fipt_view": 29.4,
      "lum_fipt": 0.99
     }
+   },
+   "display": {
+    "A": 85.2432,
+    "B": 83.774,
+    "C": 111.527
    }
   },
   {
@@ -132,6 +137,11 @@ window.AIR_DATA = {
      "fipt_view": 26.7,
      "lum_fipt": 1.17
     }
+   },
+   "display": {
+    "A": 66.5998,
+    "B": 19.0063,
+    "C": 57.0174
    }
   },
   {
@@ -199,6 +209,11 @@ window.AIR_DATA = {
      "fipt_view": 18.3,
      "lum_fipt": 0.8
     }
+   },
+   "display": {
+    "A": 135.1468,
+    "B": 191.2565,
+    "C": 146.3097
    }
   },
   {
@@ -266,6 +281,11 @@ window.AIR_DATA = {
      "fipt_view": 7.1,
      "lum_fipt": 5.04
     }
+   },
+   "display": {
+    "A": 17.7068,
+    "B": 2395.6509,
+    "C": 141.3625
    }
   }
  ],
