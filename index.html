@@ -197,6 +197,8 @@ table.num tr.c td{color:var(--muted);font-style:italic}
 .tri.five figure:nth-child(4){grid-column:2/span 2} .tri.five figure:nth-child(5){grid-column:4/span 2}
 .tri.five figure:nth-child(2) .tag{color:#9fe0c4} .tri.five figure:nth-child(3) .tag{color:#cbb8f2}
 .tri.five figure:nth-child(4) .tag{color:#8ccaf5} .tri.five figure:nth-child(5) .tag{color:#ffc27a}
+.tri.quad{grid-template-columns:repeat(4,1fr);gap:8px} .tri.quad figure:nth-child(2) .tag{color:#9fe0c4}
+.tri.quad figure:nth-child(3) .tag{color:#cbb8f2} .tri.quad figure:nth-child(4) .tag{color:#ffc27a}
 .vscore{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;margin-top:10px}
 .findings{margin:0;padding:0;list-style:none}
 .findings li{padding:14px 0 2px;border-top:1px solid var(--line)}
@@ -224,7 +226,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
 @media (max-width:600px){
   body{font-size:16.5px}.wrap{padding:0 16px}.head{padding-top:40px}section{padding-top:48px}
   .duo{grid-template-columns:1fr}.mid{flex-direction:row;padding:12px 0;gap:12px}.mid>div{flex:1}
-  .tri,.tri.five{grid-template-columns:1fr}.tri.five figure{grid-column:auto!important}.vscore{grid-template-columns:1fr}
+  .tri,.tri.five{grid-template-columns:1fr}.tri.five figure{grid-column:auto!important}.tri.quad{grid-template-columns:1fr 1fr}.vscore{grid-template-columns:1fr}
   .pair{padding:14px 8px;gap:6px}.orb,.sw{width:44px;height:44px}
   .seg button{padding:6px 11px;font-size:13px}.diagram{padding:18px 14px}.viewer{padding:12px}
   h2{font-size:26px}
@@ -462,6 +464,42 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
   </div>
 </section>
 
+<section id="discussion">
+  <div class="wrap">
+    <h2>Discussion</h2>
+    <p class="narrow">The two optimisation methods fail most visibly on three kinds of object. Both describe a surface by its reflectance alone, so no light passes through anything. Both also decide by a fixed rule which surfaces are lights: in IRIS a surface that is saturated in the photos that see it, in FIPT a learnt mask above a threshold. The decision is made early and the rest of the fit does not revise it.</p>
+
+    <div class="narrow">
+      <h3>Sheer curtains</h3>
+      <p>In the bedroom the daylight comes through a sheer curtain. FIPT takes the curtain itself as the light: 1,616 of its 1,617 emitting faces lie on it. Under the photos' light this looks right, but the curtain is now a lamp that lets no light through, and a low sun outside the window hardly reaches the room (0.17 of the true brightness). IRIS sees the window only through the curtain, which is not saturated in every photo. It finds 11 emitting faces, almost none of them on the curtain, and lights the room to about a tenth of the photos. The agent marks the curtain as translucent and places the window lights behind it (Figure 5).</p>
+    </div>
+    <figure class="fig">
+      <div class="tri quad"><figure><img src="assets/img/bedroom_S_true.jpg" alt="The true bedroom under a low sun" loading="lazy"><span class="tag">True</span></figure><figure><img src="assets/img/bedroom_S_iris.jpg" alt="IRIS's bedroom under a low sun" loading="lazy"><span class="tag">IRIS</span></figure><figure><img src="assets/img/bedroom_S_fipt.jpg" alt="FIPT's bedroom under a low sun" loading="lazy"><span class="tag">FIPT</span></figure><figure><img src="assets/img/bedroom_S_ours.jpg" alt="Our bedroom under a low sun" loading="lazy"><span class="tag">Ours</span></figure></div>
+      <div class="tri quad"><figure><img src="assets/img/bedroom_O_true.jpg" alt="A photo of the bedroom" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/bedroom_O_iris.jpg" alt="IRIS's bedroom under its recovered lights" loading="lazy"><span class="tag">IRIS</span></figure><figure><img src="assets/img/bedroom_O_fipt.jpg" alt="FIPT's bedroom under its recovered lights" loading="lazy"><span class="tag">FIPT</span></figure><figure><img src="assets/img/bedroom_O_ours.jpg" alt="Our bedroom under its recovered lights" loading="lazy"><span class="tag">Ours</span></figure></div>
+      <figcaption><b>Figure 5.</b> The bedroom re-lit by a low sun (top) and under the lights each method recovered from the photos (bottom).</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>Glass</h3>
+      <p>A wine glass shows what lies behind it, and sharp highlights. Without transmission, both methods turn this into the colour of an opaque surface: under new light the glasses come out milky white, 3.5 (IRIS) and 3.8 (FIPT) times too bright. IRIS also takes the highlights on the glasses and the cutlery, which are saturated in every photo, as 1,031 small lights. The agent outlines the glasses as clear glass (Figure 6).</p>
+    </div>
+    <figure class="fig">
+      <div class="tri quad"><figure><img src="assets/img/disc_glass_true.jpg" alt="The kitchen table under new light A, true scene" loading="lazy"><span class="tag">True</span></figure><figure><img src="assets/img/disc_glass_iris.jpg" alt="The kitchen table under new light A, IRIS" loading="lazy"><span class="tag">IRIS</span></figure><figure><img src="assets/img/disc_glass_fipt.jpg" alt="The kitchen table under new light A, FIPT" loading="lazy"><span class="tag">FIPT</span></figure><figure><img src="assets/img/disc_glass_ours.jpg" alt="The kitchen table under new light A, ours" loading="lazy"><span class="tag">Ours</span></figure></div>
+      <figcaption><b>Figure 6.</b> The wine glasses on the kitchen table under new light A, enlarged three times from a held-out view.</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>Small lamps</h3>
+      <p>The apartment is lit by many small lamps, which cover less than 0.1&nbsp;% of the pixels. FIPT's mask, which is penalised for every pixel it covers, never turns on there. It keeps 54 weak lights, and the missing light goes into the base colour (0.86 on average), so under new light the room is washed out, 3 to 12 times too bright. IRIS errs the other way: the lamps come out almost black and the whole room too dark (Figure 7).</p>
+    </div>
+    <figure class="fig">
+      <div class="tri quad"><figure><img src="assets/img/hz_demo2_A_true.jpg" alt="The apartment under new light A, true scene" loading="lazy"><span class="tag">True</span></figure><figure><img src="assets/img/hz_demo2_A_iris.jpg" alt="The apartment under new light A, IRIS" loading="lazy"><span class="tag">IRIS</span></figure><figure><img src="assets/img/hz_demo2_A_fipt.jpg" alt="The apartment under new light A, FIPT" loading="lazy"><span class="tag">FIPT</span></figure><figure><img src="assets/img/hz_demo2_A_ours.jpg" alt="The apartment under new light A, ours" loading="lazy"><span class="tag">Ours</span></figure></div>
+      <figcaption><b>Figure 7.</b> The apartment under new light A.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
 <section id="video">
   <div class="wrap">
     <h2>Video</h2>
@@ -489,18 +527,18 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
       <li>Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.</li>
       <li>The segmentation into regions of one material is not accurate. The mesh comes in one piece without object labels, so the agent outlines the regions on the photos. An outline sometimes takes in part of a neighbouring surface, and small or thin things can be missed; in both cases a surface gets the wrong material.</li>
     </ul>
-    <p class="narrow" style="margin-top:18px">The wine glasses in the kitchen are an example of the last point (Figure 5). In the first run they were not outlined and stayed inside a solid, polished region, so they came out as opaque objects, one of them black. In a later review round the agent outlined them as clear glass, and in the final result they are transparent.</p>
+    <p class="narrow" style="margin-top:18px">The wine glasses in the kitchen are an example of the last point (Figure 8). In the first run they were not outlined and stayed inside a solid, polished region, so they came out as opaque objects, one of them black. In a later review round the agent outlined them as clear glass, and in the final result they are transparent.</p>
 
     <figure class="fig">
       <div class="tri plain"><figure><img src="assets/img/glass_photo.jpg" alt="Photo of the wine glasses on the kitchen table" loading="lazy"><span class="tag">Photo</span></figure><figure><img src="assets/img/glass_first.jpg" alt="First run: the glasses are opaque" loading="lazy"><span class="tag">First run</span></figure><figure><img src="assets/img/glass_final.jpg" alt="Final result: the glasses are transparent" loading="lazy"><span class="tag">Final result</span></figure></div>
-      <figcaption><b>Figure 5.</b> The wine glasses on the kitchen table, enlarged from a held-out view under the original lighting.</figcaption>
+      <figcaption><b>Figure 8.</b> The wine glasses on the kitchen table, enlarged from a held-out view under the original lighting.</figcaption>
     </figure>
 
-    <p class="narrow" style="margin-top:26px">The borders between regions are also ragged in the material maps. Figure 6 is a frame of the film that shows the fitted roughness of the kitchen: the borders of the worktop, the chairs and the window frame do not follow the edges of the objects.</p>
+    <p class="narrow" style="margin-top:26px">The borders between regions are also ragged in the material maps. Figure 9 is a frame of the film that shows the fitted roughness of the kitchen: the borders of the worktop, the chairs and the window frame do not follow the edges of the objects.</p>
 
     <figure class="fig narrow">
       <div class="frame"><img src="assets/img/mat_edges.jpg" alt="The roughness map of the kitchen, with ragged borders between the regions" loading="lazy"></div>
-      <figcaption><b>Figure 6.</b> The roughness map of the kitchen, from the film. Light means smooth, blue means rough and dark means no highlight layer.</figcaption>
+      <figcaption><b>Figure 9.</b> The roughness map of the kitchen, from the film. Light means smooth, blue means rough and dark means no highlight layer.</figcaption>
     </figure>
 
     <p class="narrow" style="margin-top:30px">For the bedroom we can also say in numbers what inaccurate regions cost, because we have runs from before the mesh was stitched. There the room came as 72 separate objects, each of one material in the original scene, so the true segmentation was part of the input. Both methods score higher in that setting (Table 3). For our method the two rows also differ in the version of the tools, so the difference is not due to the labels alone.</p>
