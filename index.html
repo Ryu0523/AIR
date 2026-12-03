@@ -589,7 +589,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
 
   // results: the comparison
   const LIGHTS = [['S', 'Sun and haze'], ['A', 'New light A'], ['B', 'New light B'], ['C', 'New light C'], ['O', 'Original light']];
-  const SUN = 'kitchen,bedroom,classroom'.split(',');          // the rooms that have the sun pictures
+  const SUN = 'kitchen,bedroom,classroom,hz_demo2'.split(',');          // the rooms that have the sun pictures
   let room = 0, light = 'S';
   const sr = $('#seg-room'), sl = $('#seg-light');
   D.rooms.forEach((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.addEventListener('click', () => { room = i; view(); }); sr.appendChild(b); });
