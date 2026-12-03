@@ -36,9 +36,9 @@ published settings; in both path tracers one error in the weights of light sampl
 
 | | original lighting | new lighting |
 |---|---|---|
+| [IRIS](https://irisldr.github.io/) (CVPR 2025): optimisation, from the 8-bit photos | 14.73 | 21.06 |
+| [FIPT](https://jerrypiglet.github.io/fipt-ucsd/) (ICCV 2023): optimisation, from HDR renders of the same views | 19.50 | 22.98 |
 | baseline: the same agent without the tools (it works in Blender with scripts of its own) | 25.94 | 23.78 |
-| [IRIS](https://irisldr.github.io/) (optimisation, from the 8-bit photos) | 14.73 | 21.06 |
-| [FIPT](https://jerrypiglet.github.io/fipt-ucsd/) (optimisation, from HDR renders of the same views) | 19.50 | 22.98 |
 | agent with the tools | **27.54** | **30.47** |
 | upper bound: the true scene rendered again with another random seed | – | 34.97 |
 
