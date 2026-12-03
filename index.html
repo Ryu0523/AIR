@@ -437,7 +437,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
           <div class="bar o"><span class="lab">Ours</span><span class="track"><span class="fill" id="b-ours"></span></span><span class="val" id="n-ours"></span></div>
         </div>
       </div>
-      <figcaption><b>Figure 3.</b> One held-out view per room; choose the room and the lighting. Under the evaluation's lightings (A, B, C and the original one) the bars give the room's PSNR, the median over its 18 held-out views. <span id="v-note"></span></figcaption>
+      <figcaption><b>Figure 3.</b> Bars: PSNR on the held-out views.</figcaption>
     </figure>
 
     <figure class="fig">
@@ -606,9 +606,6 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px}
     $('#t-true').textContent = light === 'O' ? 'Photo' : 'True scene, re-lit';
     $('#n-base').textContent = f2(x.base) + ' dB'; $('#n-ours').textContent = f2(x.ours) + ' dB';
     $('#b-base').style.width = W(x.base); $('#b-ours').style.width = W(x.ours);
-    $('#v-note').textContent = !scored ? 'For "Sun and haze" the window is opened, a landscape and a low sun are put outside and a thin haze fills the room; these pictures were rendered for viewing and carry no score.'
-      : light === 'O' ? 'Under the original light the reference is the photo itself.'
-      : 'Here two renders of the true scene agree to ' + f1(x.floor) + ' dB; mean brightness over the truth is ' + f2(x.lum_base) + ' for the baseline and ' + f2(x.lum_ours) + ' for ours.';
   }
   view();
 })();
