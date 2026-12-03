@@ -1,6 +1,6 @@
 # AIR: Agentic inverse rendering of indoor lighting and materials
 
-**[Project page](https://ryu0523.github.io/cmu_16823_project/)** · **[Video](https://ryu0523.github.io/cmu_16823_project/#video)**
+**[Project page](https://ryu0523.github.io/AIR/)** · **[Video](https://ryu0523.github.io/AIR/#video)**
 
 ![The kitchen in four stages: the bare geometry that is given, the recovered lights, the recovered materials, and the scene rendered again](media/teaser.jpg)
 
@@ -49,8 +49,8 @@ separated). PSNR in dB, median over the views, mean over the rooms and, for the 
 ## Install
 
 ```
-git clone https://github.com/Ryu0523/cmu_16823_project.git
-cd cmu_16823_project
+git clone https://github.com/Ryu0523/AIR.git
+cd AIR
 pip install torch --index-url https://download.pytorch.org/whl/cu128     # the build for your CUDA
 pip install -r requirements.txt
 ```
@@ -165,7 +165,7 @@ Five steps with the real API and a stand-in tool server (no GPU, about ten to tw
 - Tested on four synthetic rooms only, with exact geometry and noise-free renders; real photographs were not tried.
 - The regions of one material, which the agent outlines on the photos, are not accurate: their borders are ragged, and
   a small thing that is missed gets the wrong material (the wine glasses of the kitchen came out opaque until they
-  were outlined as glass). Pictures are on the [project page](https://ryu0523.github.io/cmu_16823_project/#limits).
+  were outlined as glass). Pictures are on the [project page](https://ryu0523.github.io/AIR/#limits).
 
 ## License
 
