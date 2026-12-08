@@ -1,6 +1,6 @@
 # AIR: Agentic inverse rendering of indoor lighting and materials
 
-**[Project page](https://ryu0523.github.io/AIR/)** · **[Video](https://ryu0523.github.io/AIR/#video)**
+**[Paper](https://arxiv.org/pdf/2612.08726)** · **[Project page](https://ryu0523.github.io/AIR/)** · **[Video](https://ryu0523.github.io/AIR/#video)**
 
 This is a course project for CMU 16-823 Physics-based Methods in Vision (Carnegie Mellon University, 2026).
 
